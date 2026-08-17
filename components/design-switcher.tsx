@@ -2,11 +2,64 @@
 
 import * as React from "react"
 import { useTheme } from "next-themes"
+import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import { Check, Pencil, Plus } from "lucide-react"
+import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { THEMES, type ThemeName } from "@/components/theme-provider"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+
+/**
+ * Motion.
+ *
+ * Radix primitives directly rather than @/components/ui/popover: that wrapper's
+ * Portal cannot forceMount, so the panel unmounts the instant it closes and
+ * there is nothing left to animate out. Its data-open/data-closed keyframes
+ * would also run alongside these, animating the same properties twice.
+ *
+ * One spring carries everything that moves — panel, swatch ring, row highlight
+ * — so the whole control reads as a single mechanism rather than a pile of
+ * separately-tuned effects. Closing is a short curve instead: an exit that
+ * springs reads as hesitation, and a dismissal should feel decided.
+ */
+const SPRING = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.7,
+} as const
+
+/** The selection ring's own timing. Deliberately not SPRING: springs overshoot,
+ *  and an overshoot read at this size is a wobble, not feedback. */
+const RING = { duration: 0.16, ease: [0.22, 1, 0.36, 1] } as const
+const EXIT = { duration: 0.13, ease: [0.4, 0, 1, 1] } as const
+
+/** The panel and its fields share one variant vocabulary, so the fields ride in
+ *  on the panel's own open rather than needing their own trigger. */
+const PANEL = {
+  hidden: { opacity: 0, scale: 0.94, y: 8 },
+  shown: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { ...SPRING, staggerChildren: 0.04, delayChildren: 0.03 },
+  },
+  gone: { opacity: 0, scale: 0.97, y: 4, transition: EXIT },
+}
+
+const FIELD = {
+  hidden: { opacity: 0, y: 8 },
+  shown: { opacity: 1, y: 0, transition: SPRING },
+}
+
+/** Applied to the button's painted disc, never to the button itself — the
+ *  trigger's box is the panel's anchor, so growing it shoves the open panel
+ *  sideways on every hover. */
+const FAB_DISC = {
+  rest: { scale: 1 },
+  hover: { scale: 1.06 },
+  press: { scale: 0.94 },
+}
 
 /**
  * Design switcher — a live control for the three choices that define the
@@ -30,8 +83,16 @@ import { cn } from "@/lib/utils"
  * Apple hardware and falls through to the platform UI font everywhere else.
  */
 const SANS_FONTS = [
-  { id: "inter", label: "Inter", stack: "var(--font-inter), system-ui, sans-serif" },
-  { id: "geist", label: "Geist", stack: "var(--font-geist), system-ui, sans-serif" },
+  {
+    id: "inter",
+    label: "Inter",
+    stack: "var(--font-inter), system-ui, sans-serif",
+  },
+  {
+    id: "geist",
+    label: "Geist",
+    stack: "var(--font-geist), system-ui, sans-serif",
+  },
   {
     id: "general-sans",
     label: "General Sans",
@@ -40,12 +101,8 @@ const SANS_FONTS = [
   {
     id: "overused-grotesk",
     label: "Overused Grotesk",
-    stack: "var(--font-overused-grotesk), var(--font-inter), system-ui, sans-serif",
-  },
-  {
-    id: "space-grotesk",
-    label: "Space Grotesk",
-    stack: "var(--font-space-grotesk), system-ui, sans-serif",
+    stack:
+      "var(--font-overused-grotesk), var(--font-inter), system-ui, sans-serif",
   },
   {
     id: "sf-pro",
@@ -184,11 +241,17 @@ async function loadGoogleFont(family: string): Promise<FontOption> {
  * face is live for this session without a stylesheet or a server round trip.
  */
 async function loadUploadedFont(file: File): Promise<FontOption> {
-  const label = file.name.replace(/\.(woff2?|ttf|otf)$/i, "").replace(/[-_]+/g, " ")
+  const label = file.name
+    .replace(/\.(woff2?|ttf|otf)$/i, "")
+    .replace(/[-_]+/g, " ")
   const face = new FontFace(label, await file.arrayBuffer())
   await face.load()
   document.fonts.add(face)
-  return { id: `file:${label}`, label, stack: `'${label}', system-ui, sans-serif` }
+  return {
+    id: `file:${label}`,
+    label,
+    stack: `'${label}', system-ui, sans-serif`,
+  }
 }
 
 const THEME_LABELS: Record<ThemeName, string> = {
@@ -207,6 +270,8 @@ function stackFor(id: FontId, extra: readonly FontOption[] = []) {
 export function DesignSwitcher() {
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = React.useState(false)
+  // Controlled so AnimatePresence can hold the panel mounted through its exit.
+  const [open, setOpen] = React.useState(false)
   const [primary, setPrimary] = React.useState<FontId>("inter")
   const [secondary, setSecondary] = React.useState<FontId>("inter")
   // The list of custom grounds, and which one is current — kept apart so
@@ -244,7 +309,8 @@ export function DesignSwitcher() {
     setMounted(true)
   }, [])
 
-  const activeHex = activeCustom === null ? null : (customs[activeCustom] ?? null)
+  const activeHex =
+    activeCustom === null ? null : (customs[activeCustom] ?? null)
 
   React.useEffect(() => {
     if (!mounted) return
@@ -294,7 +360,10 @@ export function DesignSwitcher() {
   /** Registers a face and selects it where it was added, so the click that
    *  adds it also shows it — otherwise you add a font and nothing happens. */
   const addFont = React.useCallback(
-    async (source: { google: string } | { file: File }, slot: "primary" | "secondary") => {
+    async (
+      source: { google: string } | { file: File },
+      slot: "primary" | "secondary",
+    ) => {
       const font =
         "google" in source
           ? await loadGoogleFont(source.google)
@@ -330,152 +399,298 @@ export function DesignSwitcher() {
   if (!mounted) return null
 
   return (
-    <Popover>
-      <PopoverTrigger
-        aria-label="Design settings"
-        // The button takes the theme's accent — the one part of this control
-        // that tracks the page, so it stays legible on every ground. The panel
-        // below stays on fixed literals on purpose: it is the surface you judge
-        // the design against, so it must not restyle itself with the design.
-        //
-        // Paired foreground, not white: the dark themes lift --brand-accent to
-        // a pale indigo, and a white glyph on that is only ~2.3:1. Solid fill
-        // needs no border either way.
-        className="fixed right-6 bottom-6 z-50 flex size-12 cursor-pointer items-center justify-center rounded-full bg-brand-accent text-brand-accent-foreground shadow-lg transition-transform outline-none hover:scale-105 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95"
-      >
-        <Pencil className="size-5" />
-      </PopoverTrigger>
+    // reducedMotion="user" is set once here rather than branching per
+    // animation: it neutralises transform and layout animation for anyone who
+    // asked the OS for less movement, while leaving opacity alone, so the
+    // control still reads as appearing rather than snapping.
+    <MotionConfig reducedMotion="user">
+      <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+        <PopoverPrimitive.Trigger asChild>
+          <motion.button
+            aria-label="Design settings"
+            // Named variants rather than inline objects, because the thing that
+            // scales is the disc inside — see below — and only named variants
+            // propagate from a parent to its children.
+            initial="rest"
+            animate="rest"
+            whileHover="hover"
+            whileTap="press"
+            // Nothing here changes the button's own box. Radix anchors the
+            // panel to the trigger's rect and repositions on every resize, so
+            // scaling the button itself dragged the open panel around on hover.
+            // The layout box stays exactly size-12; only the painted disc grows.
+            className="fixed right-6 bottom-6 z-50 flex size-12 cursor-pointer items-center justify-center rounded-full text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {/* The disc carries the fill and the shadow, so it can scale freely
+                without touching the anchor.
+                Fixed literal, not the theme's accent token: this whole control
+                is the surface you judge the design against, so it must not
+                restyle itself with the design — a button that shifts hue every
+                time you change the ground gives you no constant to read the
+                page against. Same #4f39f6 the panel uses for its rings and
+                highlights, so the control is one colour throughout. White glyph
+                clears 7:1 on it, and a solid fill needs no border. */}
+            <motion.span
+              aria-hidden
+              variants={FAB_DISC}
+              transition={SPRING}
+              className="absolute inset-0 rounded-full bg-[#4f39f6] shadow-lg"
+            />
 
-      <PopoverContent
-        align="end"
-        side="top"
-        sideOffset={12}
-        collisionPadding={12}
-        // Capped and scrollable: with two full font lists the panel can be
-        // taller than the space above the button, and Radix would let it clip
-        // off-viewport rather than flip, because it still technically "fits".
-        className="max-h-[min(32rem,var(--radix-popover-content-available-height))] w-64 gap-0 overflow-y-auto overscroll-contain border-black/10 bg-white p-0 text-[#101010]"
-      >
-        <Field label="Background">
-          <div className="flex flex-wrap gap-1.5">
-            {THEMES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => pickTheme(name)}
-                aria-label={THEME_LABELS[name]}
-                aria-pressed={activeCustom === null && theme === name}
-                title={THEME_LABELS[name]}
-                className={cn(
-                  // The swatch wears the theme class itself, so bg-background
-                  // resolves to that theme's real ground — no second copy of
-                  // the palette to keep in sync.
-                  name,
-                  "size-7 cursor-pointer rounded-full border bg-background transition-transform hover:scale-110",
-                  activeCustom === null && theme === name
-                    ? "border-[#4f39f6] ring-2 ring-[#4f39f6]/30"
-                    : "border-black/15",
-                )}
-              />
-            ))}
+            {/* While the panel is open the pencil points up at it, so the
+                button reads as aimed at the thing it opened — it is the only
+                part of the control still visible from the page, so it carries
+                the open state.
+                135deg, clockwise: Lucide draws the pencil on a diagonal with
+                the nib down-left, a quarter-turn plus 45 past vertical, so
+                +135 is what brings the nib to straight up. The negative angle
+                this replaces got there counter-clockwise and pointed the nib
+                down, away from the panel.
+                Its own `animate` opts this span out of the disc's variants,
+                which is what keeps it from scaling along with the fill. */}
+            <motion.span
+              className="relative flex"
+              animate={{ rotate: open ? 135 : 0 }}
+              transition={SPRING}
+            >
+              <Pencil className="size-5" />
+            </motion.span>
+          </motion.button>
+        </PopoverPrimitive.Trigger>
 
-            {/* Each kept colour. The current one carries its own colour input
-                so clicking it re-opens the picker and edits in place; the rest
-                are plain buttons, because on those a click means "select this
-                one", not "open the picker". */}
-            {customs.map((hex, i) =>
-              activeCustom === i ? (
-                <label
-                  key={i}
-                  title={hex.toUpperCase()}
-                  className="relative flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#4f39f6] ring-2 ring-[#4f39f6]/30 transition-transform hover:scale-110"
-                  style={{ backgroundColor: hex }}
-                >
-                  <input
-                    type="color"
-                    value={hex}
-                    onChange={(e) => editCustom(i, e.target.value)}
-                    aria-label={`Custom colour ${i + 1}, current`}
-                    className="absolute inset-0 cursor-pointer opacity-0"
-                  />
-                </label>
-              ) : (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => selectCustom(i)}
-                  aria-label={`Custom colour ${i + 1}`}
-                  aria-pressed={false}
-                  title={hex.toUpperCase()}
-                  className="size-7 cursor-pointer rounded-full border border-black/15 transition-transform hover:scale-110"
-                  style={{ backgroundColor: hex }}
-                />
-              ),
-            )}
-
-            {/* Native colour input, styled down to a swatch. The label is the
-                hit target so the whole circle opens the OS picker.
-                Uncontrolled on purpose: a controlled value would be rewritten
-                on every render while you drag, which fights the open picker.
-                onClick starts a fresh interaction so the next change appends
-                rather than editing the last colour added. */}
-            {customs.length < MAX_CUSTOMS ? (
-              <label
-                title="Add a colour"
-                className="relative flex size-7 cursor-pointer items-center justify-center rounded-full border border-dashed border-black/30 transition-transform hover:scale-110"
+        <AnimatePresence>
+          {open ? (
+            <PopoverPrimitive.Portal forceMount>
+              <PopoverPrimitive.Content
+                forceMount
+                asChild
+                align="end"
+                side="top"
+                sideOffset={12}
+                collisionPadding={12}
               >
-                <Plus className="size-3.5 text-black/50" />
-                <input
-                  type="color"
-                  defaultValue={CUSTOM_SEED}
-                  onClick={() => {
-                    drafting.current = null
+                <motion.div
+                  variants={PANEL}
+                  initial="hidden"
+                  animate="shown"
+                  exit="gone"
+                  // Grows from whichever corner Radix anchored it to, so the
+                  // panel reads as coming out of the button rather than
+                  // arriving from nowhere. Radix recomputes this var when it
+                  // flips the panel to avoid a collision.
+                  style={{
+                    transformOrigin:
+                      "var(--radix-popover-content-transform-origin)",
                   }}
-                  onChange={(e) => draftCustom(e.target.value)}
-                  aria-label="Add a custom background colour"
-                  className="absolute inset-0 cursor-pointer opacity-0"
-                />
-              </label>
-            ) : null}
-          </div>
+                  // Capped and scrollable: with two full font lists the panel
+                  // can be taller than the space above the button, and Radix
+                  // would let it clip off-viewport rather than flip, because it
+                  // still technically "fits".
+                  className="z-50 flex max-h-[min(32rem,var(--radix-popover-content-available-height))] w-64 flex-col overflow-y-auto overscroll-contain rounded-lg border border-black/10 bg-white bg-clip-padding text-sm text-[#101010] shadow-lg outline-hidden"
+                >
+                  <Field label="Background">
+                    <div className="flex flex-wrap gap-1.5">
+                      {THEMES.map((name) => (
+                        <motion.button
+                          key={name}
+                          type="button"
+                          onClick={() => pickTheme(name)}
+                          aria-label={THEME_LABELS[name]}
+                          aria-pressed={activeCustom === null && theme === name}
+                          title={THEME_LABELS[name]}
+                          whileHover={{ scale: 1.14 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={SPRING}
+                          className={cn(
+                            // The swatch wears the theme class itself, so
+                            // bg-background resolves to that theme's real
+                            // ground — no second copy of the palette to keep in
+                            // sync.
+                            name,
+                            "relative size-7 cursor-pointer rounded-full border border-black/15 bg-background",
+                          )}
+                        >
+                          {activeCustom === null && theme === name ? (
+                            <SelectedRing />
+                          ) : null}
+                        </motion.button>
+                      ))}
 
-          {/* No caption under the swatches — the row speaks for itself. */}
-        </Field>
+                      {/* Each kept colour. The wrapper is what animates and it
+                          stays mounted across selection, so the swatch pops in
+                          once when added rather than every time it is picked —
+                          the control inside is swapped, not the element. */}
+                      <AnimatePresence initial={false}>
+                        {customs.map((hex, i) => (
+                          <motion.div
+                            key={i}
+                            layout
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0, opacity: 0 }}
+                            whileHover={{ scale: 1.14 }}
+                            whileTap={{ scale: 0.92 }}
+                            transition={SPRING}
+                            className="relative size-7 rounded-full"
+                            style={{ backgroundColor: hex }}
+                          >
+                            {/* The current one carries its own colour input so
+                                clicking it re-opens the picker and edits in
+                                place; the rest are plain buttons, because there
+                                a click means "select this one". */}
+                            {activeCustom === i ? (
+                              <label
+                                title={hex.toUpperCase()}
+                                className="absolute inset-0 cursor-pointer rounded-full border border-black/15"
+                              >
+                                <input
+                                  type="color"
+                                  value={hex}
+                                  onChange={(e) =>
+                                    editCustom(i, e.target.value)
+                                  }
+                                  aria-label={`Custom colour ${i + 1}, current`}
+                                  // size-full is load-bearing, not belt-and-braces: UA stylesheets give
+// input[type=color] an explicit width (50px in Chrome), and inset-0
+// only stretches a box whose width is auto — so the hit area
+// overhung this 26px swatch by ~21px and picked up pointers well
+// clear of the circle.
+className="absolute inset-0 size-full cursor-pointer opacity-0"
+                                />
+                              </label>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => selectCustom(i)}
+                                aria-label={`Custom colour ${i + 1}`}
+                                aria-pressed={false}
+                                title={hex.toUpperCase()}
+                                className="absolute inset-0 cursor-pointer rounded-full border border-black/15"
+                              />
+                            )}
+                            {activeCustom === i ? <SelectedRing /> : null}
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
 
-        {/* Named for the role, not the slot. "Primary/Secondary" described the
-            internals — which var each list writes to — and left the reader to
-            map that onto what actually changes on the page, which is what the
-            hint on the right was there to undo. Say the role once instead. */}
-        <Field label="Heading">
-          <FontList
-            options={[...DISPLAY_FONTS, ...customFonts]}
-            value={primary}
-            onChange={setPrimary}
-            onAdd={addFont}
-            slot="primary"
-          />
-        </Field>
+                      {/* Native colour input, styled down to a swatch. The
+                          label is the hit target so the whole circle opens the
+                          OS picker. Uncontrolled on purpose: a controlled value
+                          would be rewritten on every render while you drag,
+                          which fights the open picker. onClick starts a fresh
+                          interaction so the next change appends rather than
+                          editing the last colour added. */}
+                      {customs.length < MAX_CUSTOMS ? (
+                        <motion.label
+                          layout
+                          title="Add a colour"
+                          whileHover={{ scale: 1.14, rotate: 90 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={SPRING}
+                          className="relative flex size-7 cursor-pointer items-center justify-center rounded-full border border-dashed border-black/30"
+                        >
+                          <Plus className="size-3.5 text-black/50" />
+                          <input
+                            type="color"
+                            defaultValue={CUSTOM_SEED}
+                            onClick={() => {
+                              drafting.current = null
+                            }}
+                            onChange={(e) => draftCustom(e.target.value)}
+                            aria-label="Add a custom background colour"
+                            // size-full is load-bearing, not belt-and-braces: UA stylesheets give
+// input[type=color] an explicit width (50px in Chrome), and inset-0
+// only stretches a box whose width is auto — so the hit area
+// overhung this 26px swatch by ~21px and picked up pointers well
+// clear of the circle.
+className="absolute inset-0 size-full cursor-pointer opacity-0"
+                          />
+                        </motion.label>
+                      ) : null}
+                    </div>
 
-        <Field label="Body">
-          <FontList
-            options={[...SANS_FONTS, ...customFonts]}
-            value={secondary}
-            onChange={setSecondary}
-            onAdd={addFont}
-            slot="secondary"
-          />
-        </Field>
-      </PopoverContent>
-    </Popover>
+                    {/* No caption under the swatches — the row speaks for itself. */}
+                  </Field>
+
+                  {/* Named for the role, not the slot. "Primary/Secondary"
+                      described the internals — which var each list writes to —
+                      and left the reader to map that onto what actually changes
+                      on the page, which is what the hint on the right was there
+                      to undo. Say the role once instead. */}
+                  <Field label="Heading">
+                    <FontList
+                      options={[...DISPLAY_FONTS, ...customFonts]}
+                      value={primary}
+                      onChange={setPrimary}
+                      onAdd={addFont}
+                      slot="primary"
+                    />
+                  </Field>
+
+                  <Field label="Body">
+                    <FontList
+                      options={[...SANS_FONTS, ...customFonts]}
+                      value={secondary}
+                      onChange={setSecondary}
+                      onAdd={addFont}
+                      slot="secondary"
+                    />
+                  </Field>
+                </motion.div>
+              </PopoverPrimitive.Content>
+            </PopoverPrimitive.Portal>
+          ) : null}
+        </AnimatePresence>
+      </PopoverPrimitive.Root>
+    </MotionConfig>
   )
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * The selection halo — snaps onto the picked swatch rather than travelling to
+ * it.
+ *
+ * This used a shared layoutId, so the ring slid physically from the old swatch
+ * to the new one. On a wrapping row that path is the problem: it cuts straight
+ * across the swatches in between, and a pick that crosses rows sends it
+ * diagonally through the whole grid. The motion drew attention to the distance
+ * travelled instead of to what was selected.
+ *
+ * Contracting into place reads as the ring closing on its target, and costs
+ * nothing when the two swatches are far apart. Still its own element rather
+ * than a border on the swatch so it can scale independently of it.
+ */
+function SelectedRing() {
   return (
-    <div className="flex flex-col gap-2 border-b border-black/[0.08] p-3 last:border-b-0">
+    <motion.span
+      aria-hidden
+      // A short ease, not the shared spring: a spring overshoots, and an
+      // overshooting ring around a 28px circle is a visible wobble rather than
+      // a state change. The scale delta is small for the same reason — this
+      // should confirm the pick, not perform it.
+      initial={{ scale: 1.12, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={RING}
+      className="pointer-events-none absolute -inset-[3px] rounded-full border-2 border-[#4f39f6]"
+    />
+  )
+}
+
+function Field({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <motion.div
+      variants={FIELD}
+      className="flex flex-col gap-2 border-b border-black/[0.08] p-3 last:border-b-0"
+    >
       <span className="text-xs font-medium text-[#101010]">{label}</span>
       {children}
-    </div>
+    </motion.div>
   )
 }
 
@@ -524,16 +739,42 @@ function FontList({
           // Each row previews itself in the face it selects.
           style={{ fontFamily: font.stack }}
           className={cn(
-            "flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+            "relative flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm transition-colors",
             value === font.id
-              ? "bg-black/[0.06] text-[#101010]"
+              ? "text-[#101010]"
               : "text-black/60 hover:bg-black/[0.04] hover:text-[#101010]",
           )}
         >
-          {font.label}
+          {/* Same moving-marker idea as the swatch ring, scoped per list — a
+              shared id across both would fly the highlight from Heading down
+              to Body when only one of them changed. */}
           {value === font.id ? (
-            <Check className="size-3.5 shrink-0 text-[#4f39f6]" />
+            <motion.span
+              layoutId={`font-selected-${slot}`}
+              aria-hidden
+              transition={SPRING}
+              className="absolute inset-0 rounded-md bg-black/[0.06]"
+            />
           ) : null}
+
+          <span className="relative">{font.label}</span>
+
+          {/* Scales in rather than appearing: the tick is the confirmation, so
+              it should arrive a beat after the highlight has landed. */}
+          <AnimatePresence initial={false}>
+            {value === font.id ? (
+              <motion.span
+                key="check"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={SPRING}
+                className="relative flex shrink-0"
+              >
+                <Check className="size-3.5 text-[#4f39f6]" />
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
         </button>
       ))}
 
@@ -542,71 +783,100 @@ function FontList({
           option". Collapsed until asked for, so the two lists stay scannable,
           and offset from the solid rows above it so the box does not look like
           it belongs to the last one. */}
-      {!open ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mt-1 flex cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-black/30 px-2 py-1.5 text-left text-sm text-black/45 transition-colors hover:border-black/45 hover:bg-black/[0.03] hover:text-[#101010]"
-        >
-          <Plus className="size-3.5 shrink-0" />
-          Add font
-        </button>
-      ) : (
-        <div className="flex flex-col gap-1.5 px-2 py-1.5">
-          <input
-            autoFocus
-            value={draft}
-            disabled={busy}
-            placeholder="Google font name"
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && draft.trim()) run({ google: draft })
-              if (e.key === "Escape") setOpen(false)
-            }}
-            className="w-full rounded-md border border-black/15 bg-white px-2 py-1 text-sm text-[#101010] outline-none placeholder:text-black/35 focus:border-[#4f39f6] disabled:opacity-50"
-          />
+      {/* mode="wait" so the row and the form never overlap mid-swap — they sit
+          in the same slot, and cross-fading two different heights there makes
+          the list below jump. */}
+      <AnimatePresence initial={false} mode="wait">
+        {!open ? (
+          <motion.button
+            key="add"
+            type="button"
+            onClick={() => setOpen(true)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
+            className="mt-1 flex cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-black/30 px-2 py-1.5 text-left text-sm text-black/45 transition-colors hover:border-black/45 hover:bg-black/[0.03] hover:text-[#101010]"
+          >
+            <Plus className="size-3.5 shrink-0" />
+            Add font
+          </motion.button>
+        ) : (
+          <motion.div
+            key="form"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={SPRING}
+            className="flex flex-col gap-1.5 overflow-hidden px-2 py-1.5"
+          >
+            <input
+              autoFocus
+              value={draft}
+              disabled={busy}
+              placeholder="Google font name"
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && draft.trim()) run({ google: draft })
+                if (e.key === "Escape") setOpen(false)
+              }}
+              className="w-full rounded-md border border-black/15 bg-white px-2 py-1 text-sm text-[#101010] outline-none placeholder:text-black/35 focus:border-[#4f39f6] disabled:opacity-50"
+            />
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={busy || !draft.trim()}
-              onClick={() => run({ google: draft })}
-              className="cursor-pointer rounded-md bg-[#4f39f6] px-2 py-1 text-xs text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {busy ? "Loading…" : "Add"}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={busy || !draft.trim()}
+                onClick={() => run({ google: draft })}
+                className="cursor-pointer rounded-md bg-[#4f39f6] px-2 py-1 text-xs text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {busy ? "Loading…" : "Add"}
+              </button>
 
-            {/* Upload path. The label is the hit target so the whole chip opens
+              {/* Upload path. The label is the hit target so the whole chip opens
                 the file dialog. */}
-            <label className="cursor-pointer rounded-md border border-black/15 px-2 py-1 text-xs text-black/60 transition-colors hover:text-[#101010]">
-              Upload
-              <input
-                type="file"
-                accept=".woff2,.woff,.ttf,.otf"
-                disabled={busy}
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  // Reset first: picking the same file twice fires no change
-                  // event otherwise, so a failed upload could not be retried.
-                  e.target.value = ""
-                  if (file) run({ file })
-                }}
-                className="hidden"
-              />
-            </label>
+              <label className="cursor-pointer rounded-md border border-black/15 px-2 py-1 text-xs text-black/60 transition-colors hover:text-[#101010]">
+                Upload
+                <input
+                  type="file"
+                  accept=".woff2,.woff,.ttf,.otf"
+                  disabled={busy}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    // Reset first: picking the same file twice fires no change
+                    // event otherwise, so a failed upload could not be retried.
+                    e.target.value = ""
+                    if (file) run({ file })
+                  }}
+                  className="hidden"
+                />
+              </label>
 
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="ml-auto cursor-pointer text-xs text-black/45 hover:text-[#101010]"
-            >
-              Cancel
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="ml-auto cursor-pointer text-xs text-black/45 hover:text-[#101010]"
+              >
+                Cancel
+              </button>
+            </div>
 
-          {error ? <p className="text-xs text-[#c02626]">{error}</p> : null}
-        </div>
-      )}
+            <AnimatePresence>
+              {error ? (
+                <motion.p
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={SPRING}
+                  className="text-xs text-[#c02626]"
+                >
+                  {error}
+                </motion.p>
+              ) : null}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

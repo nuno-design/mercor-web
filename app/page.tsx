@@ -77,7 +77,14 @@ export default function Home() {
                 Mixed units on purpose — the statement's term scales with its
                 fluid size, the nav's does not. lg and up only: below that the
                 columns stack and there is nothing to align to. */}
-            <h1 className="text-statement font-heading font-normal text-foreground lg:mt-[calc(4.4px_-_0.21em)]">
+            {/* The statement animates as one block rather than line by line:
+                the lines are hand-set breaks above 1100px and a natural rag
+                below, so there is no per-line element to stagger that would
+                not also break the rag. */}
+            <h1
+              className="reveal text-statement font-heading font-normal text-foreground lg:mt-[calc(4.4px_-_0.21em)]"
+              style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
+            >
               Mercor is organizing{" "}
               <br className="hidden min-[1100px]:block" />
               human intelligence{" "}
@@ -85,7 +92,10 @@ export default function Home() {
               to power the AI economy.
             </h1>
 
-            <PartnerLogos className="mt-12" />
+            <PartnerLogos
+              className="reveal mt-12"
+              style={{ "--reveal-delay": "240ms" } as React.CSSProperties}
+            />
           </div>
 
           {/* Rules are siblings of the rows rather than borders on them: as
@@ -98,14 +108,26 @@ export default function Home() {
               this wants, so it keeps the four-column right edge and reaches
               past its left grid line instead. */}
           <nav className="col-span-12 flex flex-col justify-between gap-y-4.5 lg:col-span-4 lg:col-start-9 lg:-ms-10">
+            {/* Each row and the rule above it share one delay, so a row and its
+                separator arrive together rather than the rules ticking in
+                between. The cascade starts after the statement has landed. */}
             {ENTRY_POINTS.map((entry, i) => (
               <Fragment key={entry.title}>
                 {i > 0 && (
-                  <div aria-hidden className="border-t border-separator" />
+                  <div
+                    aria-hidden
+                    className="reveal border-t border-separator"
+                    style={
+                      { "--reveal-delay": `${320 + i * 70}ms` } as React.CSSProperties
+                    }
+                  />
                 )}
                 <Link
                   href={entry.href}
-                  className="group block outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="reveal group block outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  style={
+                    { "--reveal-delay": `${320 + i * 70}ms` } as React.CSSProperties
+                  }
                 >
                   {/* leading-tight as well as a small margin: at 1.3 the
                       title's own line box adds ~7px of dead space under the

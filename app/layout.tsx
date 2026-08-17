@@ -1,13 +1,8 @@
 import "./globals.css"
 import type { Metadata } from "next"
-import {
-  EB_Garamond,
-  Geist,
-  Inter,
-  JetBrains_Mono,
-  Space_Grotesk,
-} from "next/font/google"
+import { EB_Garamond, Geist, Inter, JetBrains_Mono } from "next/font/google"
 import localFont from "next/font/local"
+import { ClickSound } from "@/components/click-sound"
 import { DesignSwitcher } from "@/components/design-switcher"
 import { ThemeProvider } from "@/components/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -31,12 +26,6 @@ const jetbrainsMono = JetBrains_Mono({
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
-  display: "swap",
-})
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
   display: "swap",
 })
 
@@ -81,7 +70,6 @@ export default function RootLayout({
         inter.variable,
         geist.variable,
         jetbrainsMono.variable,
-        spaceGrotesk.variable,
         ebGaramond.variable,
         overusedGrotesk.variable,
       )}
@@ -103,6 +91,7 @@ export default function RootLayout({
         <ThemeProvider>
           <TooltipProvider>
             {children}
+            <ClickSound />
             <DesignSwitcher />
           </TooltipProvider>
         </ThemeProvider>

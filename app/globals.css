@@ -248,12 +248,16 @@
        ~2.3:1, so anything sitting on the accent needs this token rather than
        assuming white. */
     --brand-accent-foreground: #ffffff;
-    /* Selection. Its own pair rather than reusing --brand-accent: the dark
-       themes lift that to a pale indigo for legibility on a dark ground, and
-       white text on the pale value falls to ~2.3:1. These stay dark enough to
-       carry white type in every theme. */
-    --selection: #4f39f6;
-    --selection-foreground: #ffffff;
+    /* Selection is the theme's accent, not a purple of its own — a highlight
+       in a fourth indigo that matches neither the mark nor the hover state
+       reads as a stray colour.
+       This used to hold its own darker pair, on the reasoning that the dark
+       themes lift the accent to a pale indigo and white type on that falls to
+       ~2.3:1. That only bites if the foreground stays white: paired with
+       --brand-accent-foreground it inverts to near-black on the pale value
+       instead, which lands ~6.9:1 there and ~8.3:1 here. */
+    --selection: var(--brand-accent);
+    --selection-foreground: var(--brand-accent-foreground);
 
     /* Semantic aliases. The page ground is pure white and so is every raised
        surface, so separation is done entirely by hairline borders and a
@@ -370,8 +374,11 @@
        reusing the light value. */
     --brand-accent: #8c8fff;
     --brand-accent-foreground: #14141a;
-    --selection: #5f4bff;
-    --selection-foreground: #ffffff;
+    /* Follows the accent here too, so the highlight is this family's purple
+       rather than a third one. The dark end of that trade is the foreground,
+       which flips to near-black — see the note in .light. */
+    --selection: var(--brand-accent);
+    --selection-foreground: var(--brand-accent-foreground);
 
     /* Primary always follows the brand ink, whichever theme sets it. */
     --primary: var(--brand);
@@ -631,4 +638,51 @@
   line-height: 1;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
+}
+
+/* First-paint reveal.
+ *
+ * CSS rather than the motion library the switcher uses, and deliberately so:
+ * this runs on the hero, and a JS-driven entrance has to ship its initial
+ * state as opacity:0 in the server HTML, then wait for hydration to undo it.
+ * On a slow connection — or with JS broken — that leaves the headline of the
+ * page invisible. Keyframes start at first paint, need no hydration, and cost
+ * nothing in bundle.
+ *
+ * `both` holds the from-state through the delay, which is what lets a stagger
+ * work: each element stays put rather than flashing in and then animating.
+ *
+ * Rise is small on purpose. The statement is the largest type on the page, and
+ * a long travel on something that size reads as a slide-in effect rather than
+ * as the page settling.
+ */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A plain class, not @utility: Tailwind dropped the utility form of this
+   entirely — no .reveal rule reached the compiled sheet — and the theme classes
+   above are already written as plain CSS here, so this matches the file. */
+.reveal {
+  /* Ease-out expo: nearly all the distance is covered early, so the element
+     reads as arriving rather than drifting to a stop. */
+  animation: reveal-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Not a shortened animation — none at all. The whole point of this is
+   decorative, so anyone who asked for less movement gets the page in its final
+   state at first paint. `animation: none` also drops the fill, which is what
+   stops the delay from leaving anything hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
 }

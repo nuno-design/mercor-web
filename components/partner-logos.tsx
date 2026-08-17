@@ -75,9 +75,18 @@ const PARTNERS: Partner[] = [
   },
 ]
 
-export function PartnerLogos({ className }: { className?: string }) {
+export function PartnerLogos({
+  className,
+  style,
+}: {
+  className?: string
+  style?: React.CSSProperties
+}) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-8 gap-y-4", className)}>
+    <div
+      className={cn("flex flex-wrap items-center gap-x-8 gap-y-4", className)}
+      style={style}
+    >
       {PARTNERS.map((partner) => (
         <svg
           key={partner.name}
@@ -85,7 +94,12 @@ export function PartnerLogos({ className }: { className?: string }) {
           aria-label={partner.name}
           viewBox="0 0 24 24"
           fill="currentColor"
-          className="size-8 text-foreground"
+          // Picks up the page's accent on hover, the same token the nav links
+          // and entry-point titles use — this row is page content, so it tracks
+          // the theme rather than pinning a literal the way the design switcher
+          // does. Hover is per mark: the paths inherit currentColor, so one
+          // colour change on the svg moves the whole glyph.
+          className="size-8 text-foreground transition-colors hover:text-brand-accent"
         >
           {partner.paths.map((path) => (
             <path

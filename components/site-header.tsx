@@ -13,7 +13,9 @@ const NAV_LINKS = [
 
 export function SiteHeader() {
   return (
-    <header className="page-shell page-grid items-center py-page-margin">
+    // Leads the cascade at zero delay — the frame of the page arrives first,
+    // then the hero fills in under it.
+    <header className="reveal page-shell page-grid items-center py-page-margin">
       <div className="col-span-6 flex items-center gap-nav-gap md:col-span-9">
         {/* Fixed-width cell so the nav's first item lands on a predictable x —
             the hero's left column indents to exactly that point. Without it
