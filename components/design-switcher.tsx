@@ -289,12 +289,78 @@ function stackFor(id: FontId, extra: readonly FontOption[] = []) {
   return all.find((f) => f.id === id)?.stack ?? DISPLAY_FONTS[0].stack
 }
 
+/**
+ * Rasterise the faces the list is set in, before the panel needs them.
+ *
+ * Every row renders its own label in its own face, so the first open activates
+ * six families at once — measured as zero loaded before the click and six
+ * after, with the second open already warm. The bytes are not the problem;
+ * next/font preloads them during page load. The cost is shaping and rastering
+ * six families, and it lands on exactly the frame the open animation starts,
+ * which is where a dropped frame is most visible.
+ *
+ * Hover and focus on the trigger move that work to a moment when nothing is
+ * animating. The idle pass covers what never hovers — keyboard, and touch,
+ * where the press *is* the open. It carries a timeout because this page runs a
+ * canvas animation loop, and idle time on a page that paints every frame is not
+ * something to rely on arriving.
+ *
+ * The stacks cannot go to `document.fonts.load` directly: they are written as
+ * `var(--font-inter), …` so the switcher can repoint them live, and the Font
+ * Loading API parses a font shorthand, where `var()` is not valid — it rejects
+ * and warms nothing. Resolving each stack through a probe element first gets
+ * the computed family list, which is what the API can act on.
+ */
+function useWarmFaces(faces: readonly FontOption[]) {
+  const warmed = React.useRef(false)
+
+  const warm = React.useCallback(() => {
+    if (warmed.current || typeof document === "undefined" || !document.fonts) {
+      return
+    }
+    warmed.current = true
+
+    const probe = document.createElement("span")
+    probe.setAttribute("aria-hidden", "true")
+    probe.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden"
+    document.body.appendChild(probe)
+
+    for (const face of faces) {
+      probe.style.fontFamily = face.stack
+      const resolved = getComputedStyle(probe).fontFamily
+      if (!resolved) continue
+      try {
+        // System entries in a stack resolve to faces with nothing to fetch, so
+        // this is a no-op for them rather than a wasted request.
+        void document.fonts.load(`13px ${resolved}`).catch(() => {})
+      } catch {
+        // A stack the parser rejects is not worth failing the open over.
+      }
+    }
+
+    probe.remove()
+  }, [faces])
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return
+    if (typeof window.requestIdleCallback !== "function") {
+      const id = window.setTimeout(warm, 1200)
+      return () => window.clearTimeout(id)
+    }
+    const id = window.requestIdleCallback(() => warm(), { timeout: 2000 })
+    return () => window.cancelIdleCallback(id)
+  }, [warm])
+
+  return warm
+}
+
 export function DesignSwitcher() {
   const { theme, setTheme } = useTheme()
   const { artifact, setArtifact } = useArtifact()
   const [mounted, setMounted] = React.useState(false)
   // Controlled so AnimatePresence can hold the panel mounted through its exit.
   const [open, setOpen] = React.useState(false)
+  const warmFaces = useWarmFaces(DISPLAY_FONTS)
   // Matches the --font-primary / --font-secondary defaults in globals.css. If
   // these drift apart the face changes on mount, which reads as a flash of the
   // wrong font on every load.
@@ -436,6 +502,11 @@ export function DesignSwitcher() {
         <PopoverPrimitive.Trigger asChild>
           <motion.button
             aria-label="Design settings"
+            // Warm the list's faces before the panel needs them — see
+            // useWarmFaces. Both handlers, because focus is the keyboard path
+            // and hover never fires there.
+            onPointerEnter={warmFaces}
+            onFocus={warmFaces}
             // Named variants rather than inline objects, because the thing that
             // scales is the disc inside — see below — and only named variants
             // propagate from a parent to its children.
