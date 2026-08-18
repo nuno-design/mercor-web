@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react"
 
 import { PartnerLogos } from "@/components/partner-logos"
 import { SiteHeader } from "@/components/site-header"
+import { ArtifactSlot } from "@/components/artifact"
 
 /**
  * The four ways into the product. Title in full ink, description stepped back
@@ -35,12 +36,31 @@ const ENTRY_POINTS = [
 
 export default function Home() {
   return (
-    <div className="flex min-h-svh flex-col">
+    // overflow-x-clip because the bar field is pinned to 100vw: that includes
+    // the scrollbar gutter, so on any viewport that scrolls vertically the
+    // field would be a few pixels wider than the document and add a sideways
+    // scrollbar. clip rather than hidden — hidden on this element would make
+    // it a scroll container and break sticky positioning inside it.
+    <div className="flex min-h-svh flex-col overflow-x-clip">
       <SiteHeader />
 
       {/* justify-end sits the whole field on the bottom margin; the grid inside
           sizes to its tallest column. */}
       <main className="page-shell flex flex-1 flex-col justify-end pt-20 pb-16 md:pt-28 lg:pb-20">
+        {/* Takes the slack above the statement. flex-1 rather than absolute
+            positioning so it is measured by the same layout that sizes the
+            content — the field is exactly the leftover space at every height,
+            with no second source of truth to keep in sync. min-h-0 lets it
+            collapse instead of forcing the page taller on short viewports. */}
+        {/* Full-bleed, breaking out of the shell it sits in. A negative page
+            margin would only reach the shell's own edge, and the shell is also
+            capped at --container-page and centred, so past that cap it would
+            stop short of the viewport. Pinning to 100vw from the centre line
+            is independent of both the gutter and the cap.
+            Margin, not padding, for the gap below the field: the canvas is
+            absolutely positioned to inset-0, which resolves against the
+            padding box, so padding here is invisible to it. */}
+        <ArtifactSlot className="reveal relative left-1/2 mb-20 min-h-0 w-screen -translate-x-1/2 flex-1 lg:mb-28" />
         {/* items-stretch (the default) gives both columns the same height, and
             each one then spreads its own contents across it with
             justify-between. That locks the two columns to a common top and

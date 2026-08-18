@@ -623,6 +623,11 @@ export function Displacement({
       { source, content, output },
       initialOptions,
     );
+    // Same one-shot fallback path ParticleReveal documents: WebGL failed to
+    // initialise, so the component has to re-render into its plain-DOM form.
+    // It cannot settle that before the effect runs, because whether the
+    // context is obtainable is only known after trying.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (native && !instanceRef.current) setFailed(true);
     return () => {
       instanceRef.current?.destroy();

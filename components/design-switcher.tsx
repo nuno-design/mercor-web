@@ -6,6 +6,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import { Check, Pencil, Plus } from "lucide-react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
+import { ARTIFACTS, useArtifact } from "@/components/artifact"
 import { THEMES, type ThemeName } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
@@ -112,19 +113,19 @@ const SANS_FONTS = [
   },
 ] as const
 
-/** Headings can take a serif or a mono, so the primary slot gets the sans list
- *  plus the display faces. */
+/** Headings can take a face the body list will not, so the primary slot gets
+ *  the sans list plus the display faces. */
 const DISPLAY_FONTS = [
   ...SANS_FONTS,
   {
-    id: "eb-garamond",
-    label: "EB Garamond",
-    stack: "var(--font-eb-garamond), Georgia, serif",
+    id: "lora",
+    label: "Lora",
+    stack: "var(--font-lora), Georgia, serif",
   },
   {
-    id: "jetbrains-mono",
-    label: "JetBrains Mono",
-    stack: "var(--font-jetbrains-mono), ui-monospace, monospace",
+    id: "chivo",
+    label: "Chivo",
+    stack: "var(--font-chivo), system-ui, sans-serif",
   },
 ] as const
 
@@ -269,11 +270,15 @@ function stackFor(id: FontId, extra: readonly FontOption[] = []) {
 
 export function DesignSwitcher() {
   const { theme, setTheme } = useTheme()
+  const { artifact, setArtifact } = useArtifact()
   const [mounted, setMounted] = React.useState(false)
   // Controlled so AnimatePresence can hold the panel mounted through its exit.
   const [open, setOpen] = React.useState(false)
-  const [primary, setPrimary] = React.useState<FontId>("inter")
-  const [secondary, setSecondary] = React.useState<FontId>("inter")
+  // Matches the --font-primary / --font-secondary defaults in globals.css. If
+  // these drift apart the face changes on mount, which reads as a flash of the
+  // wrong font on every load.
+  const [primary, setPrimary] = React.useState<FontId>("sf-pro")
+  const [secondary, setSecondary] = React.useState<FontId>("sf-pro")
   // The list of custom grounds, and which one is current — kept apart so
   // choosing another background only deselects, never erases. Neither is
   // persisted: the row is session state, so a refresh is what empties it back
@@ -488,6 +493,54 @@ export function DesignSwitcher() {
                   // still technically "fits".
                   className="z-50 flex max-h-[min(32rem,var(--radix-popover-content-available-height))] w-64 flex-col overflow-y-auto overscroll-contain rounded-lg border border-black/10 bg-white bg-clip-padding text-sm text-[#101010] shadow-lg outline-hidden"
                 >
+                  {/* First section: what fills the space above the statement.
+                      It sits at the top because it is the largest decision in
+                      the panel — the others restyle the page, this one decides
+                      whether a whole element is there. */}
+                  <Field label="Artifact">
+                    <div className="flex flex-col">
+                      {ARTIFACTS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => setArtifact(option.id)}
+                          className={cn(
+                            "relative flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+                            artifact === option.id
+                              ? "text-[#101010]"
+                              : "text-black/60 hover:bg-black/[0.04] hover:text-[#101010]",
+                          )}
+                        >
+                          {artifact === option.id ? (
+                            <motion.span
+                              layoutId="artifact-selected"
+                              aria-hidden
+                              transition={SPRING}
+                              className="absolute inset-0 rounded-md bg-black/[0.06]"
+                            />
+                          ) : null}
+
+                          <span className="relative">{option.label}</span>
+
+                          <AnimatePresence initial={false}>
+                            {artifact === option.id ? (
+                              <motion.span
+                                key="check"
+                                initial={{ scale: 0, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0, opacity: 0 }}
+                                transition={SPRING}
+                                className="relative flex shrink-0"
+                              >
+                                <Check className="size-3.5 text-[#4f39f6]" />
+                              </motion.span>
+                            ) : null}
+                          </AnimatePresence>
+                        </button>
+                      ))}
+                    </div>
+                  </Field>
+
                   <Field label="Background">
                     <div className="flex flex-wrap gap-1.5">
                       {THEMES.map((name) => (

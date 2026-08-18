@@ -93,6 +93,7 @@
     --color-brand-foreground: var(--brand-foreground);
     --color-brand-accent: var(--brand-accent);
     --color-brand-accent-foreground: var(--brand-accent-foreground);
+    --color-brand-warm: var(--brand-warm);
     --color-copy: var(--copy);
     --color-copy-subtle: var(--copy-subtle);
     --color-chart-5: var(--chart-5);
@@ -187,10 +188,20 @@
     color-scheme: light;
 
     /* Default type. The switcher overrides these three on <html>; everything
-       else reads them through --font-heading / --font-sans / --font-mono. */
-    --font-primary: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-secondary: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-monospace: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+       else reads them through --font-heading / --font-sans / --font-mono.
+       SF Pro is a system stack rather than a webfont, so it is the real face
+       on Apple hardware and the platform UI font everywhere else — no request,
+       nothing to swap in. These must stay in step with the switcher's own
+       "sf-pro" entry and its default state, or the face would change the
+       moment the control mounts. */
+    --font-primary: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    --font-secondary: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    /* No webfont here on purpose. The only monospace the page shipped was
+       JetBrains Mono, and Chivo replaced it — Chivo is proportional, so
+       pointing this at it would hand `font-mono` a face that does not hold a
+       column. The system stack is a real monospace on every platform and costs
+       no request; add Chivo Mono here if this ever needs a face of its own. */
+    --font-monospace: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
     /* The whole radius scale derives from this one value. 8px on the base
        tier: enough to read as a soft control, not so much that surfaces turn
        into pills. */
@@ -242,6 +253,13 @@
        family as the mark's gradient. Distinct from --brand, which is the ink
        for primary surfaces. 6.5:1 on white. */
     --brand-accent: #4f39f6;
+    /* The warm counterpart, and the only warm hue on the page. Paired with the
+       accent in the strand field, where one strand is cool and one is warm, so
+       it is defined next to it rather than owned by that component. A true
+       orange, not the amber this used to be — against the accent indigo the
+       amber read as a yellow that belonged to neither family. Follows the same
+       rule as the accent: tuned to sit on this ground, and lifted on dark. */
+    --brand-warm: #f97316;
     /* Paired foreground, because --brand-accent is tuned as *text on the
        ground*, not as a fill. The dark themes lift it to a pale indigo so it
        reads on near-black — behind a white glyph that same value is only
@@ -374,6 +392,10 @@
        reusing the light value. */
     --brand-accent: #8c8fff;
     --brand-accent-foreground: #14141a;
+    /* Lifted for the same reason as the accent above — #f97316 holds up on
+       white but muddies against a near-black ground, so the dark family takes
+       the tint up rather than reusing the light value. */
+    --brand-warm: #fb923c;
     /* Follows the accent here too, so the highlight is this family's purple
        rather than a third one. The dark end of that trade is the foreground,
        which flips to near-black — see the note in .light. */
@@ -686,3 +708,4 @@
     animation: none;
   }
 }
+

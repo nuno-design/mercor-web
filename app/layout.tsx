@@ -1,7 +1,8 @@
 import "./globals.css"
 import type { Metadata } from "next"
-import { EB_Garamond, Geist, Inter, JetBrains_Mono } from "next/font/google"
+import { Chivo, Geist, Inter, Lora } from "next/font/google"
 import localFont from "next/font/local"
+import { ArtifactProvider } from "@/components/artifact"
 import { ClickSound } from "@/components/click-sound"
 import { DesignSwitcher } from "@/components/design-switcher"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -17,9 +18,9 @@ const inter = Inter({
   display: "swap",
 })
 
-const jetbrainsMono = JetBrains_Mono({
+const chivo = Chivo({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-chivo",
   display: "swap",
 })
 
@@ -31,11 +32,11 @@ const geist = Geist({
 
 // Variable, but its weight axis starts at 400, so `font-light` on the statement
 // clamps up to regular rather than thinning when this one is selected. No
-// `weight` key: omitting it keeps the variable file and its full 400–800 range,
+// `weight` key: omitting it keeps the variable file and its full 400–700 range,
 // which is what the heavier display weights draw from.
-const ebGaramond = EB_Garamond({
+const lora = Lora({
   subsets: ["latin"],
-  variable: "--font-eb-garamond",
+  variable: "--font-lora",
   display: "swap",
 })
 
@@ -69,8 +70,8 @@ export default function RootLayout({
         "font-sans",
         inter.variable,
         geist.variable,
-        jetbrainsMono.variable,
-        ebGaramond.variable,
+        chivo.variable,
+        lora.variable,
         overusedGrotesk.variable,
       )}
     >
@@ -90,9 +91,13 @@ export default function RootLayout({
       <body className="bg-background text-foreground" suppressHydrationWarning>
         <ThemeProvider>
           <TooltipProvider>
-            {children}
-            <ClickSound />
-            <DesignSwitcher />
+            {/* Wraps the page and the switcher together — they are siblings,
+                and the artifact choice has to reach both. */}
+            <ArtifactProvider>
+              {children}
+              <ClickSound />
+              <DesignSwitcher />
+            </ArtifactProvider>
           </TooltipProvider>
         </ThemeProvider>
       </body>
