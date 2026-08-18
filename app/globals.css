@@ -339,7 +339,7 @@
    composites consistently over whatever surface sits beneath
    it, however that theme tints the surface.
    ────────────────────────────────────────────────────────── */
-.dark, .black, .aqua, .gray {
+.dark, .black, .aqua, .gray, .plum {
     color-scheme: dark;
 
     --gray-1: oklch(0.190 0.010 255);
@@ -537,6 +537,38 @@
     --chart-5: oklch(0.35 0 none);
     --copy: oklch(0.80 0 none);
     --copy-subtle: oklch(0.60 0 none);
+}
+
+/* A tinted near-black — the ground is exactly #232136, converted rather than
+   approximated, so the swatch matches the colour it was picked from. Built on
+   aqua's lightness ladder shifted up by the 0.025 that lands the background on
+   that value, at this hue's own chroma. The light end keeps a little over half
+   the chroma: at full strength a near-white foreground on a tinted ground
+   reads as a colour cast rather than as white on a coloured page. */
+.plum {
+    --brand: oklch(0.90 0.021 287.7);
+    --brand-foreground: oklch(0.225 0.039 287.7);
+    --background: oklch(0.260 0.039 287.7);
+    --foreground: oklch(0.920 0.021 287.7);
+    --card: oklch(0.280 0.039 287.7);
+    --card-foreground: oklch(0.890 0.021 287.7);
+    --popover: oklch(0.280 0.039 287.7);
+    --popover-foreground: oklch(0.890 0.021 287.7);
+    --secondary: oklch(0.280 0.039 287.7);
+    --secondary-foreground: oklch(0.780 0.021 287.7);
+    --muted: oklch(0.305 0.039 287.7);
+    --muted-foreground: oklch(0.620 0.021 287.7);
+    --accent: oklch(0.345 0.039 287.7);
+    --accent-foreground: oklch(0.890 0.021 287.7);
+    --input: oklch(0.280 0.039 287.7);
+    --ring: oklch(0.475 0.039 287.7);
+    --chart-1: var(--primary);
+    --chart-2: oklch(0.560 0.021 287.7);
+    --chart-3: oklch(0.485 0.039 287.7);
+    --chart-4: oklch(0.405 0.039 287.7);
+    --chart-5: oklch(0.325 0.039 287.7);
+    --copy: oklch(0.780 0.021 287.7);
+    --copy-subtle: oklch(0.580 0.021 287.7);
 }
 
 

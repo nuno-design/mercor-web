@@ -3,7 +3,7 @@
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 
-const THEMES = ["light", "black", "dark", "aqua", "gray"] as const
+const THEMES = ["light", "black", "dark", "aqua", "gray", "plum"] as const
 type ThemeName = (typeof THEMES)[number]
 
 function ThemeProvider({
