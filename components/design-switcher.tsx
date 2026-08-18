@@ -174,9 +174,9 @@ const CUSTOM_SURFACES = [
 const CUSTOM_VARS = ["--background", ...CUSTOM_SURFACES.map(([v]) => v)]
 
 /** Custom grounds are kept, not replaced, so the row grows as you try colours.
- *  Capped because the panel is 288px wide — six theme swatches plus six
- *  customs and the "+" is two rows, which is as far as this should go before
- *  it stops reading as a palette. There is no delete affordance on purpose:
+ *  Capped because the panel holds seven swatches to a row — six themes plus
+ *  six customs and the "+" is two rows, which is as far as this should go
+ *  before it stops reading as a palette. There is no delete affordance on purpose:
  *  the list is session state, so a refresh is the reset. */
 const MAX_CUSTOMS = 6
 
@@ -492,7 +492,18 @@ export function DesignSwitcher() {
                   // can be taller than the space above the button, and Radix
                   // would let it clip off-viewport rather than flip, because it
                   // still technically "fits".
-                  className="z-50 flex max-h-[min(32rem,var(--radix-popover-content-available-height))] w-72 flex-col overflow-y-auto overscroll-contain rounded-lg border border-black/10 bg-white bg-clip-padding text-sm text-[#101010] shadow-lg outline-hidden"
+                  /* Width is measured from the swatch row rather than picked
+                     off the spacing scale: seven 28px circles with six 6px
+                     gaps is 232px, plus the field's 12px padding either side
+                     and the 1px border, which is 258. On a scale step the row
+                     sat left-aligned in a wider box and left a gap after the
+                     "+" — 30px at w-72 — so the set read as pushed to one
+                     side. Sizing the panel to its widest fixed row makes the
+                     margins equal by construction rather than by a centring
+                     rule that would still leave the box too wide.
+                     Re-derive this if the swatch size, the gap or the number
+                     of themes changes. */
+                  className="z-50 flex max-h-[min(32rem,var(--radix-popover-content-available-height))] w-[258px] flex-col overflow-y-auto overscroll-contain rounded-lg border border-black/10 bg-white bg-clip-padding text-sm text-[#101010] shadow-lg outline-hidden"
                 >
                   {/* First section: what fills the space above the statement.
                       It sits at the top because it is the largest decision in
