@@ -134,10 +134,30 @@ const DISPLAY_FONTS = [
 type FontId = string
 type FontOption = { id: FontId; label: string; stack: string }
 
+/**
+ * Bumped whenever the default faces change.
+ *
+ * The switcher persists your pick, and a stored pick beats the default — which
+ * means moving the default only ever reaches people who had never opened the
+ * control. Anyone who had tried a face once kept it forever and saw the old
+ * font on a build that had changed defaults underneath them. Versioning the
+ * keys retires those stored choices exactly once, so a new default actually
+ * lands, and everything picked after it persists normally again.
+ *
+ * Scoped to the type keys on purpose: the ground and the artifact have their
+ * own storage and are not what moved, so a bump here leaves them alone.
+ */
+const STORAGE_VERSION = 2
+
 const STORAGE = {
-  primary: "mercor-font-primary",
-  secondary: "mercor-font-secondary",
+  primary: `mercor-font-primary-v${STORAGE_VERSION}`,
+  secondary: `mercor-font-secondary-v${STORAGE_VERSION}`,
 }
+
+/** Written by versions before STORAGE_VERSION existed. Cleared rather than left
+ *  behind, so a browser that has been through a bump does not keep a key that
+ *  looks live but is read by nothing. */
+const LEGACY_STORAGE = ["mercor-font-primary", "mercor-font-secondary"]
 
 /**
  * A custom ground borrows its type and edge tokens from the nearest theme by
@@ -306,6 +326,8 @@ export function DesignSwitcher() {
   // cannot disagree about the active theme or face.
   React.useEffect(() => {
     const ids = DISPLAY_FONTS.map((f) => f.id) as string[]
+    for (const key of LEGACY_STORAGE) localStorage.removeItem(key)
+
     const p = localStorage.getItem(STORAGE.primary)
     const s = localStorage.getItem(STORAGE.secondary)
     if (p && ids.includes(p)) setPrimary(p as FontId)
