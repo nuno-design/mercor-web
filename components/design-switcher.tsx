@@ -373,7 +373,7 @@ export function DesignSwitcher() {
   const [hinting, setHinting] = React.useState(true)
 
   React.useEffect(() => {
-    const id = window.setTimeout(() => setHinting(false), 120000)
+    const id = window.setTimeout(() => setHinting(false), 3200)
     return () => window.clearTimeout(id)
   }, [])
 
