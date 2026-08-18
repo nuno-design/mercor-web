@@ -361,6 +361,27 @@ export function DesignSwitcher() {
   // Controlled so AnimatePresence can hold the panel mounted through its exit.
   const [open, setOpen] = React.useState(false)
   const warmFaces = useWarmFaces(DISPLAY_FONTS)
+
+  // The attention trace on the trigger. Kept in state rather than left to run
+  // itself out in CSS so the element can leave the DOM afterwards — there is no
+  // reason for an inert SVG to sit over the button for the rest of the session
+  // once it has said what it had to say.
+  //
+  // 0.9s delay in the stylesheet, then 1.15s of trace and a fade that is done
+  // by 2.8s; this clears it a beat after that rather than to the millisecond,
+  // so a slow frame cannot cut the fade off mid-way.
+  const [hinting, setHinting] = React.useState(true)
+
+  React.useEffect(() => {
+    const id = window.setTimeout(() => setHinting(false), 120000)
+    return () => window.clearTimeout(id)
+  }, [])
+
+  // Opening it is the thing the hint was asking for, so stop asking. Anyone who
+  // reaches the control before the sweep finishes has already found it.
+  React.useEffect(() => {
+    if (open) setHinting(false)
+  }, [open])
   // Matches the --font-primary / --font-secondary defaults in globals.css. If
   // these drift apart the face changes on mount, which reads as a flash of the
   // wrong font on every load.
@@ -507,6 +528,8 @@ export function DesignSwitcher() {
             // and hover never fires there.
             onPointerEnter={warmFaces}
             onFocus={warmFaces}
+            // Hovering is finding it too.
+            onHoverStart={() => setHinting(false)}
             // Named variants rather than inline objects, because the thing that
             // scales is the disc inside — see below — and only named variants
             // propagate from a parent to its children.
@@ -529,6 +552,28 @@ export function DesignSwitcher() {
                 page against. Same #4f39f6 the panel uses for its rings and
                 highlights, so the control is one colour throughout. White glyph
                 clears 7:1 on it, and a solid fill needs no border. */}
+            {hinting ? (
+              // Sits outside the disc rather than under it: the stroke is the
+              // whole effect, so nothing needs to cover its middle. -inset-1
+              // puts the 52px circle 2px clear of the 48px disc.
+              // pointer-events-none so a layer over the trigger cannot eat the
+              // click it is advertising.
+              <svg
+                aria-hidden
+                viewBox="0 0 56 56"
+                className="fab-hint pointer-events-none absolute -inset-1 size-[56px]"
+              >
+                <circle
+                  cx="28"
+                  cy="28"
+                  r="26"
+                  fill="none"
+                  stroke="#4f39f6"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : null}
             <motion.span
               aria-hidden
               variants={FAB_DISC}

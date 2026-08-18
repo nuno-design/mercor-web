@@ -82,12 +82,23 @@ const RESOLUTION = 220
 const WIDTH = 5
 const ALPHA = 0.92
 
-/** Vertical room the resolved tracks are spread across, as a fraction of the
- *  band, and the amplitude of the tangle, likewise. The tangle is deliberately
- *  the larger of the two — that ratio is what makes the left side read as
- *  disordered rather than as a wider version of the right. */
-const TRACK_SPREAD = 0.45
-const CHAOS = 0.4
+/**
+ * Vertical room the resolved tracks are spread across, and the amplitude of
+ * the tangle. The tangle is deliberately the larger of the two — that ratio is
+ * what makes the left side read as disordered rather than as a wider version
+ * of the right.
+ *
+ * In CSS px, not fractions of the band. These were proportional, and the band
+ * is flex-1: it takes whatever vertical slack the page has, so a taller
+ * viewport inflated the drawing along with it and the six tracks drifted
+ * apart. Nothing about the artwork wants to know how tall the window is — the
+ * gap between two lines is a typographic decision, fixed like a stroke weight,
+ * and the extra height belongs above and below the figure rather than inside
+ * it. Values chosen to reproduce the proportional ones at the ~148px band they
+ * were tuned against.
+ */
+const TRACK_SPREAD = 66
+const CHAOS = 59
 
 /** Where the field resolves when nothing is pointing at it, as a fraction of
  *  the width, and how far the hand-off is smeared. */
@@ -166,8 +177,13 @@ export function StrandField({
       front.current += (aim - front.current) * (1 - Math.exp(-dt / FRONT_TAU))
       const settled = Math.abs(aim - front.current) < 0.5
 
-      const spread = h * TRACK_SPREAD
-      const amp = h * CHAOS
+      // Fixed size, centred — so extra band height becomes clearance above and
+      // below rather than wider gaps. Both are capped at what the band can
+      // actually hold, which only ever bites on a short viewport; past that the
+      // figure would simply be drawn off its own canvas.
+      const room = Math.max(0, h / 2 - WIDTH / 2)
+      const spread = Math.min(TRACK_SPREAD, room * 2)
+      const amp = Math.min(CHAOS, room)
       const gap = LINES > 1 ? spread / (LINES - 1) : 0
       const top = cy - spread / 2
 

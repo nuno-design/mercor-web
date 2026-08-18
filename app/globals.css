@@ -741,3 +741,66 @@
   }
 }
 
+
+/* One-time attention trace on the design switcher's trigger.
+ *
+ * The switcher is a plain disc in a corner and gives no sign that the page can
+ * be re-dressed at all, so a hairline draws itself once around the button to
+ * say there is something here. Once, not a loop: a pulse that never stops reads
+ * as a status light, and the point is to be noticed and then forgotten.
+ *
+ * A stroked circle rather than a rotating gradient. The first attempt swept a
+ * blurred conic arc around the border, and a soft glowing halo is the wrong
+ * register for a page built out of hairline rules and measured type — it read
+ * as a notification badge. A 1.5px stroke drawing itself is the same gesture in
+ * the page's own vocabulary: geometric, exact, and over quickly.
+ *
+ * Drawn with dasharray/dashoffset, which is how you animate a line being drawn
+ * rather than an object moving. The -90deg rotation puts the start at twelve
+ * o'clock so it runs clockwise from the top rather than from three o'clock.
+ *
+ * The stroke is the trigger's own #4f39f6, written as a literal for the same
+ * reason the disc is: this control is the surface you judge the design against,
+ * so it must not restyle itself when the design changes under it.
+ */
+@keyframes fab-hint-trace {
+  from {
+    stroke-dashoffset: 163.363;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Separate from the trace so the line holds a moment at full length before it
+   goes, instead of fading while it is still being drawn. */
+@keyframes fab-hint-out {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.fab-hint {
+  transform: rotate(-90deg);
+}
+
+.fab-hint circle {
+  /* 2πr for r = 26. Kept in step with the r in the markup — a dasharray
+     shorter than the circumference leaves a gap the trace never closes. */
+  stroke-dasharray: 163.363;
+  animation:
+    fab-hint-trace 1.15s cubic-bezier(0.65, 0, 0.35, 1) 0.9s 1 both,
+    fab-hint-out 1.9s linear 0.9s 1 both;
+}
+
+/* Purely an attention effect, so anyone who asked for less movement gets none
+   of it rather than a shortened version. */
+@media (prefers-reduced-motion: reduce) {
+  .fab-hint {
+    display: none;
+  }
+}
