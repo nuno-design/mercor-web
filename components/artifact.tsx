@@ -25,12 +25,13 @@ export const ARTIFACTS = [
   { id: "bars", label: "Bars" },
   { id: "weave", label: "Weave" },
   { id: "strand", label: "Strand" },
+  { id: "strand-reversed", label: "Strand Reversed" },
 ] as const
 
 export type ArtifactId = (typeof ARTIFACTS)[number]["id"]
 
 const STORAGE_KEY = "mercor-artifact"
-const DEFAULT: ArtifactId = "strand"
+const DEFAULT: ArtifactId = "strand-reversed"
 
 const ArtifactContext = React.createContext<{
   artifact: ArtifactId
@@ -93,6 +94,10 @@ export function ArtifactSlot({ className }: { className?: string }) {
   const cls = `${ARTIFACT_SURFACE} ${className ?? ""}`
 
   if (artifact === "strand") return <StrandField className={cls} />
+  // Same component, mirrored — see the note in strand-field.tsx for why this is
+  // a prop rather than a second file.
+  if (artifact === "strand-reversed")
+    return <StrandField className={cls} reversed />
   if (artifact === "weave") return <WeaveField className={cls} />
   if (artifact === "bars") return <BarField className={cls} />
   return <div aria-hidden className={className} />
