@@ -79,12 +79,37 @@
 }
 :root[data-typeface="inter"] {
   --site-font: "Inter Variable", Inter, Arial, sans-serif;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 14;
+}
+:root[data-typeface="inter-display"] {
+  --site-font: "Inter Variable", Inter, Arial, sans-serif;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 32;
 }
 :root[data-typeface="geist"] {
   --site-font: "Geist Variable", Geist, Arial, sans-serif;
 }
 * {
   box-sizing: border-box;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  clip-path: inset(0 0 100% 0);
+  animation: theme-reveal 0.56s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes theme-reveal {
+  to {
+    clip-path: inset(0);
+  }
 }
 html {
   scroll-behavior: smooth;
@@ -1878,10 +1903,16 @@ h3.eyebrow {
 :is(.apex-overview, .enterprise-overview) .experts-intro-row > .experts-lede {
   grid-column: 1 / span 2;
 }
+/* The supporting copy starts level with the heading, not with the eyebrow
+   above it: the offset is the eyebrow's own box (12px at 1.25) plus its 20px
+   margin, so both columns' first lines sit on the same baseline. Done as an
+   offset rather than align-self: end, which only lines the two up while the
+   paragraph happens to be the right number of lines. */
 :is(.apex-overview, .enterprise-overview) .apex-lede-support {
   grid-column: 3;
   min-width: 0;
   padding-left: 32px;
+  padding-top: calc(12px * 1.25 + 20px);
 }
 /* Three boards divided by internal rules rather than boxed into cards, so the
    section stays open at the page edges and reads as one continuous table.
@@ -2697,10 +2728,7 @@ h3.eyebrow {
   color: #7a926a;
 }
 .site-footer {
-  /* Paper for most of its height, settling to a slightly deeper tone at the
-     foot of the page - it gives the white mark something to sit against
-     exactly where the mark is largest. */
-  background: linear-gradient(to bottom, var(--paper) 45%, #f3f3f0);
+  background: var(--paper);
   color: var(--ink);
   border-top: 1px solid var(--line);
   padding: 72px 0 0;
@@ -2712,9 +2740,10 @@ h3.eyebrow {
   font-size: 12px;
   line-height: 1.25;
 }
+/* Plain inline-block, not a flex container: the arrow icon it used to centre
+   is gone, and flex would swallow the line break in the label. */
 .footer-invitation {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   font-size: 38px;
   letter-spacing: -0.045em;
   line-height: 1.2;
@@ -2985,6 +3014,9 @@ h3.eyebrow {
   }
   :is(.apex-overview, .enterprise-overview) .apex-lede-support {
     padding-left: 0;
+    /* One column here, so the copy follows the heading instead of sitting
+       beside it and needs no offset. */
+    padding-top: 0;
   }
   .page-width {
     width: calc(100% - 56px);
@@ -3354,9 +3386,6 @@ h3.eyebrow {
   .footer-column ul {
     margin-top: 40px;
   }
-  .footer-column {
-    min-height: 205px;
-  }
   .footer-column li {
     font-size: 13px;
   }
@@ -3567,9 +3596,6 @@ h3.eyebrow {
   .footer-column:nth-child(even) {
     border-right: 1px solid var(--line);
   }
-  .footer-column {
-    min-height: 195px;
-  }
   .footer-column h2 {
     font-size: 10px;
   }
@@ -3744,6 +3770,209 @@ h3.eyebrow {
   .mobile-nav {
     display: none;
   }
+}
+
+/* Final mobile rhythm. These rules intentionally sit after the component
+   breakpoints so stacked sections share one gutter and one spacing cadence. */
+@media (max-width: 680px) {
+  .page-width,
+  .home-hero-inner {
+    width: calc(100% - 40px);
+  }
+
+  .home-hero {
+    padding: 96px 0 56px;
+  }
+  .home-hero-top {
+    gap: 28px;
+  }
+  .home-hero-heading {
+    font-size: 36px;
+    line-height: 1.12;
+  }
+  .home-hero-grid {
+    margin-top: 52px;
+  }
+  .home-hero-card {
+    padding: 28px 0;
+  }
+  .home-hero-card-title {
+    margin-top: 16px;
+  }
+  .home-hero-card-description {
+    margin-top: 10px;
+  }
+
+  :is(
+      .experts-overview,
+      .apex-overview,
+      .enterprise-overview,
+      .blog-overview,
+      .press-overview
+    ) {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  :is(.experts-intro-row, .experts-showcase-row) {
+    gap: 36px;
+  }
+  .experts-showcase-row {
+    margin-top: 40px;
+  }
+  .experts-lede > .eyebrow {
+    margin-bottom: 16px;
+  }
+  .experts-lede > h2 {
+    font-size: 30px;
+    line-height: 1.16;
+  }
+  .experts-overview-intro {
+    margin-top: 20px;
+  }
+
+  :is(.apex-grid, .enterprise-grid, .blog-grid, .press-grid) {
+    margin-top: 40px;
+  }
+  .apex-grid {
+    padding-top: 0;
+    row-gap: 0;
+  }
+  .apex-board + .apex-board {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-left: 0;
+  }
+  .apex-board-description {
+    margin-left: 0;
+  }
+  .enterprise-track,
+  .blog-card,
+  .blog-card:first-child,
+  .blog-card:last-child,
+  .blog-card:nth-child(2n) {
+    padding: 28px 0;
+  }
+  .blog-card + .blog-card {
+    border-left: 0;
+  }
+  .blog-card-content {
+    margin-top: 48px;
+  }
+  .blog-heading-support,
+  .press-heading-support {
+    margin-top: 28px;
+  }
+  .press-card > a {
+    min-height: 230px;
+    padding: 24px 0;
+  }
+  .press-card:last-child {
+    border-right: 0;
+  }
+  .press-mark {
+    min-height: 84px;
+  }
+
+  .site-footer {
+    padding-top: 56px;
+  }
+  .footer-columns {
+    margin-top: 56px;
+    row-gap: 32px;
+  }
+  .footer-column {
+    padding-inline: 16px;
+    border-right: 0;
+    border-left: 0;
+  }
+  .footer-column:nth-child(even) {
+    border-right: 0;
+    border-left: 1px solid var(--line);
+  }
+  .footer-column ul {
+    margin-top: 32px;
+  }
+  .footer-bottom {
+    flex-wrap: wrap;
+    row-gap: 18px;
+  }
+  .footer-socials {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Dark mode keeps the same restrained, low-contrast hierarchy as the paper
+   theme. It is toggled with D and uses tokens wherever the layout already does. */
+:root[data-theme="dark"] {
+  color: #f1f1ed;
+  background: #0d0d0d;
+  --paper: #0d0d0d;
+  --ink: #f1f1ed;
+  --muted: #979792;
+  --line: rgb(255 255 255 / 0.055);
+  --primary-cta: #a9a9ff;
+  --primary-cta-hover: #c0c0ff;
+  --grain-opacity: 0.035;
+}
+:root[data-theme="dark"] body {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .header-edge-blur {
+  background: linear-gradient(
+    to bottom,
+    rgb(13 13 13 / 0.98) 0%,
+    rgb(13 13 13 / 0.93) 55%,
+    rgb(13 13 13 / 0.68) 76%,
+    transparent 100%
+  );
+}
+:root[data-theme="dark"] .site-header.menu-open {
+  background: rgb(13 13 13 / 0.9);
+}
+:root[data-theme="dark"] .font-switcher {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(13 13 13 / 0.9);
+  box-shadow: 0 5px 24px rgb(0 0 0 / 0.28);
+}
+:root[data-theme="dark"] .secondary-nav .header-login-button {
+  border-color: rgb(255 255 255 / 0.04);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+:root[data-theme="dark"] .secondary-nav .header-login-button:hover,
+:root[data-theme="dark"] .secondary-nav .header-login-button:focus-visible {
+  border-color: rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ink);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.24);
+}
+:root[data-theme="dark"] :is(.home-hero-card-title > span, .apex-board-title > span, .blog-feature-title svg, .blog-card-title svg) {
+  color: #5b5b57;
+}
+:root[data-theme="dark"] .apex-bar {
+  background: #2a2a28;
+}
+:root[data-theme="dark"] .carousel-dots button {
+  background: #555550;
+}
+:root[data-theme="dark"] .carousel-dots button:hover {
+  background: #777771;
+}
+:root[data-theme="dark"] .footer-column li {
+  color: #aaa9a3;
+}
+:root[data-theme="dark"] .footer-socials a {
+  color: #777772;
+}
+:root[data-theme="dark"] .footer-wordmark-mark {
+  fill: #000;
+  stroke: #1b1b1b;
+}
+:root[data-theme="dark"] .investor-logos img {
+  filter: invert(1) grayscale(1);
+  opacity: 0.82;
 }
 @media (prefers-reduced-motion: reduce) {
   html {

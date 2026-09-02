@@ -9,6 +9,7 @@ import {
   Atom,
   BookOpen,
   Building2,
+  ChartNoAxesColumn,
   Check,
   ChevronRight,
   Database,
@@ -16,7 +17,6 @@ import {
   Navigation,
   Pause,
   Play,
-  ScanSearch,
   UserRound,
   UsersRound,
   Volume2,
@@ -61,6 +61,92 @@ const SECURITY = "https://trust.mercor.com/";
 const LOGIN = "https://www.mercor.com/";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+
+function ThemeController() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let isTransitioning = false;
+
+    const applyTheme = (theme) => {
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme;
+      themeColor?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#f7f7f6");
+      try {
+        localStorage.setItem("mercor-theme", theme);
+      } catch {
+        // The keyboard toggle still works when storage is unavailable.
+      }
+    };
+
+    const transitionTheme = (theme) => {
+      if (isTransitioning || root.dataset.theme === theme) return;
+
+      if (reduceMotion.matches) {
+        applyTheme(theme);
+        return;
+      }
+
+      isTransitioning = true;
+
+      if (typeof document.startViewTransition === "function") {
+        const transition = document.startViewTransition(() => applyTheme(theme));
+        transition.finished.finally(() => {
+          isTransitioning = false;
+        });
+        return;
+      }
+
+      gsap
+        .timeline({
+          onComplete: () => {
+            isTransitioning = false;
+          },
+        })
+        .to(document.body, {
+          opacity: 0.9,
+          duration: 0.18,
+          ease: "power1.inOut",
+        })
+        .add(() => applyTheme(theme))
+        .to(document.body, {
+          opacity: 1,
+          duration: 0.34,
+          ease: "power1.out",
+        });
+    };
+
+    const onKeyDown = (event) => {
+      const target = event.target;
+      const isEditing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+      if (
+        event.key.toLowerCase() !== "d" ||
+        event.repeat ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        isEditing
+      )
+        return;
+
+      transitionTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      gsap.killTweensOf(document.body);
+      gsap.set(document.body, { clearProps: "opacity" });
+    };
+  }, []);
+
+  return null;
+}
 
 function RevealAnimations() {
   useLayoutEffect(() => {
@@ -424,6 +510,7 @@ const FONT_OPTIONS = [
   { key: "apfel-grotezk", label: "Apfel Grotezk" },
   { key: "supreme", label: "Supreme" },
   { key: "inter", label: "Inter" },
+  { key: "inter-display", label: "Inter Display" },
   { key: "geist", label: "Geist" },
 ];
 
@@ -1392,7 +1479,7 @@ function ResearchSection() {
 
 const enterpriseTracks = [
   {
-    icon: ScanSearch,
+    icon: ChartNoAxesColumn,
     name: "Human data & evals",
     cta: "Talk to research",
     href: `${MERCOR}/enterprise-evals/`,
@@ -1701,7 +1788,9 @@ function Footer() {
         <div className="footer-lede">
           <p className="eyebrow footer-eyebrow">Mercor</p>
           <a className="footer-invitation" href={CONTACT}>
-            Human intelligence for frontier AI
+            Human intelligence{" "}
+            <br />
+            for frontier AI
           </a>
         </div>
         <div className="footer-columns">
@@ -1767,6 +1856,7 @@ export default function App() {
   return (
     <>
       <SmoothScroll />
+      <ThemeController />
       <RevealAnimations />
       <a className="skip-link" href="#main">
         Skip to content

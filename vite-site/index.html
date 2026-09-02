@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f8f8f7" />
+    <meta name="theme-color" content="#f7f7f6" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("mercor-theme");
+        if (savedTheme === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.style.colorScheme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#0d0d0d";
+        }
+      } catch {}
+    </script>
     <meta
       name="description"
       content="Connect your expertise to the frontier of AI. Mercor brings extraordinary people together to build, evaluate, and advance intelligent systems."
