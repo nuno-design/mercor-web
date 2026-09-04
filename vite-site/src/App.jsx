@@ -512,6 +512,33 @@ const FONT_OPTIONS = [
   { key: "inter", label: "Inter" },
   { key: "inter-display", label: "Inter Display" },
   { key: "geist", label: "Geist" },
+  // Serifs. Only Lora is bundled; the rest resolve from the viewer's own
+  // installed copies and fall back to a generic serif when absent - see
+  // SOURCES.md for why each one is or is not shipped.
+  { key: "mackinac", label: "Mackinac" },
+  { key: "gelica", label: "Gelica" },
+  { key: "lora", label: "Lora" },
+  { key: "romie", label: "Romie" },
+  { key: "american-typewriter", label: "American Typewriter" },
+  { key: "loretta", label: "Loretta" },
+  { key: "louize", label: "Louize" },
+  { key: "baskerville", label: "Baskerville" },
+  { key: "petrona", label: "Petrona" },
+  { key: "remark", label: "Remark" },
+  { key: "paragon", label: "Paragon" },
+  { key: "meta-old-french", label: "Meta Old French" },
+  { key: "superior-serif", label: "Superior Serif" },
+  { key: "zilla-slab", label: "Zilla Slab" },
+  { key: "spectral", label: "Spectral" },
+  { key: "junicode", label: "Junicode" },
+  { key: "eb-garamond", label: "EB Garamond" },
+  { key: "cambo", label: "Cambo" },
+  { key: "goudy-bookletter", label: "Goudy Bookletter" },
+  { key: "recoleta", label: "Recoleta" },
+  { key: "gambarino", label: "Gambarino" },
+  { key: "karma", label: "Karma" },
+  { key: "crimson-pro", label: "Crimson Pro" },
+  { key: "lastik", label: "Lastik" },
 ];
 
 function FontSwitcher() {

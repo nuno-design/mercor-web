@@ -22,6 +22,43 @@ not Mercor's official website. Rates and metrics are snapshots, not guarantees.
   licensed production font before public or commercial deployment.
 - Available license files are included in the project's `licenses/` directory.
 - Inter Variable and Geist Variable are bundled through Fontsource packages.
+- Lora Variable, Petrona Variable, EB Garamond Variable, Zilla Slab, Spectral,
+  Cambo, Goudy Bookletter 1911, Karma and Crimson Pro Variable are bundled
+  through Fontsource under the SIL Open Font License 1.1, which permits
+  redistribution, so they ship with the site. Spectral (Production
+  Type, 2017) has no variable build, so its static regular weight is what ships.
+- Junicode is also OFL 1.1 but has no Fontsource build, so the variable roman
+  webfont was taken from the designer's own repository at
+  https://github.com/psb1558/Junicode-font on September 4, 2026, together with
+  its licence (`licenses/JUNICODE-OFL.txt`). Aggregator sites carry outdated
+  Junicode with incorrect licences and were avoided.
+- Paragon was downloaded on September 4, 2026 from the designer's own foundry,
+  https://fonderiz.fr/paragon/ (Cedric Rossignol-Brunet), and is OFL 1.1, so it
+  ships with the site.
+- Gambarino (Theo Guillard, Indian Type Foundry) came from Fontshare on
+  September 4, 2026, the same source as Supreme, and is free for personal and
+  commercial use, so it ships too.
+- Remark, Meta Old French, Superior Serif and Lastik are in the cycler but do
+  not render: no distribution could be found for the first three under those
+  names, and Lastik (That That Type) is retail only. They fall back to Georgia.
+  Superior Serif appears to be by Lyons Type, whose site did not respond.
+- Recoleta is in the cycler and installed on this machine, but only as a
+  fonnts.com copy, which carries no usable licence. It is named rather than
+  shipped, and needs buying from Latinotype before any published use.
+- Louize appears once in the cycler; it was added with the first serif batch.
+- The other serifs in the cycler are named in CSS but deliberately not shipped,
+  because this project holds no licence to redistribute them. They render for
+  viewers who already have them installed and fall back to Georgia for everyone
+  else, the same arrangement SF Pro has here:
+  - American Typewriter and Baskerville are macOS system fonts, licensed to the
+    machine rather than to this site.
+  - P22 Mackinac and Gelica are installed locally as Fontspring DEMO files.
+    Fontspring demo licences cover evaluation only and exclude web embedding.
+  - Romie and Louize are retail fonts with no web licence on file.
+  - The local Loretta files came from fonnts.com, which redistributes fonts
+    without the foundry's permission, so they carry no usable licence at all.
+    A licence must be bought from the foundry before Loretta is used in
+    anything published, and the files should not be embedded meanwhile.
 - Official Mercor logo fetched from https://www.mercor.com/images/m_logo.svg
   on September 1, 2026.
 

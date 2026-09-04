@@ -32,6 +32,33 @@
   font-weight: 400;
   font-display: swap;
 }
+/* Junicode is self-hosted rather than pulled from a package: it is OFL, but it
+   has no Fontsource build, so the variable roman comes straight from the
+   project's own release. */
+/* Paragon, from the designer's own foundry at fonderiz.fr, OFL 1.1. */
+@font-face {
+  font-family: "Paragon Local";
+  src: url("/assets/fonts/cycler/paragon-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+/* Gambarino, Theo Guillard for Indian Type Foundry, taken from Fontshare -
+   the same source as Supreme above, free for personal and commercial use. */
+@font-face {
+  font-family: "Gambarino Local";
+  src: url("/assets/fonts/cycler/gambarino-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Junicode Local";
+  src: url("/assets/fonts/cycler/junicode-vf-roman.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
 @font-face {
   font-family: "Supreme Local";
   src: url("/assets/fonts/cycler/supreme-regular.otf") format("opentype");
@@ -40,7 +67,12 @@
   font-display: swap;
 }
 :root {
-  font-family: var(--site-font);
+  /* Body copy defaults to SF Pro. The sans group below opts back in to the
+     chosen face; every serif therefore stays display-only WITHOUT having to be
+     listed - a new serif added to the cycler is correct by default, which the
+     old serif-allowlist was not (it silently missed 12 faces). */
+  --body-font: var(--font-sf-pro);
+  font-family: var(--body-font);
   font-size: 14px;
   color: #1a1a1a;
   background: #f7f7f6;
@@ -48,8 +80,13 @@
   font-weight: 400;
   --paper: #f7f7f6;
   --ink: #1a1a1a;
-  --primary-cta: #6162e4;
-  --primary-cta-hover: #5455ce;
+  --primary-cta: #4a3ef7;
+  /* Hover derived from the base, not specified: same hue, ~12% darker. */
+  --primary-cta-hover: #4136d9;
+  /* Edge colour: ~18% darker than --primary-cta. Distinct from
+     --primary-cta-hover, which goes LIGHTER in dark mode and so cannot serve
+     as a "darker than the fill" stroke in both themes. */
+  --primary-cta-edge: #3d33cb;
   --muted: #81817f;
   --line: #dededb;
   --page-width: 1200px;
@@ -89,6 +126,145 @@
 }
 :root[data-typeface="geist"] {
   --site-font: "Geist Variable", Geist, Arial, sans-serif;
+}
+/* Serifs. Lora is bundled through Fontsource under the OFL. The rest are named
+   rather than shipped: they are trial, retail or Apple system faces that this
+   project has no redistribution licence for, so they render for viewers who
+   already own them and fall back to a generic serif for everyone else - the
+   same arrangement SF Pro has always had here. */
+:root[data-typeface="lora"] {
+  --site-font: "Lora Variable", Lora, Georgia, serif;
+}
+:root[data-typeface="mackinac"] {
+  --site-font:
+    "P22 Mackinac Pro", "FONTSPRING DEMO - P22 Mackinac Pro Book",
+    "P22 Mackinac", Georgia, serif;
+}
+:root[data-typeface="gelica"] {
+  --site-font: Gelica, "FONTSPRING DEMO - Gelica Rg", Georgia, serif;
+}
+:root[data-typeface="romie"] {
+  --site-font: Romie, Georgia, serif;
+}
+:root[data-typeface="american-typewriter"] {
+  --site-font: "American Typewriter", Georgia, serif;
+}
+:root[data-typeface="loretta"] {
+  --site-font: Loretta, Georgia, serif;
+}
+:root[data-typeface="louize"] {
+  --site-font: Louize, Georgia, serif;
+}
+:root[data-typeface="baskerville"] {
+  --site-font: Baskerville, "Libre Baskerville", Georgia, serif;
+}
+:root[data-typeface="petrona"] {
+  --site-font: "Petrona Variable", Petrona, Georgia, serif;
+}
+:root[data-typeface="eb-garamond"] {
+  --site-font: "EB Garamond Variable", "EB Garamond", Georgia, serif;
+}
+:root[data-typeface="zilla-slab"] {
+  --site-font: "Zilla Slab", Georgia, serif;
+}
+:root[data-typeface="spectral"] {
+  --site-font: Spectral, Georgia, serif;
+}
+/* The sans faces - the only ones whose body copy uses the chosen face.
+   Classified by each stack's generic fallback (sans-serif vs serif),
+   not by name: 9 sans, 24 serif at time of writing. */
+:root:is(
+    [data-typeface="sf-pro"],
+    [data-typeface="suisse"],
+    [data-typeface="aktiv-grotesk"],
+    [data-typeface="amiamie"],
+    [data-typeface="apfel-grotezk"],
+    [data-typeface="supreme"],
+    [data-typeface="inter"],
+    [data-typeface="inter-display"],
+    [data-typeface="geist"]
+  ) {
+  --body-font: var(--site-font);
+}
+/* Display scale: headings from 34px up, and the large metric figures. */
+.home-hero-heading,
+.section-heading,
+.experts-lede > h2,
+.blog-feature-title,
+.footer-invitation,
+.stat-value,
+.expert-proof-value {
+  font-family: var(--site-font);
+}
+/* Per-face display weight. Some serifs set much heavier than others at 34px+,
+   so each can drop a step without touching body copy (SF Pro, always 400).
+   Values are only set where a lighter cut actually exists on the machine -
+   browsers never synthesise a lighter face, so an unavailable weight is a
+   silent no-op. Gelica renders 6 distinct faces across 100-700, Loretta 5. */
+:root {
+  --display-weight: 400;
+}
+:root[data-typeface="gelica"] {
+  --display-weight: 300;
+}
+:root[data-typeface="loretta"] {
+  --display-weight: 200;
+}
+/* Scoped through :root so it outranks the per-element font-weight: 400
+   declarations further down the sheet, which would otherwise win on order. */
+:root
+  :is(
+    .home-hero-heading,
+    .section-heading,
+    .experts-lede > h2,
+    .blog-feature-title,
+    .footer-invitation,
+    .stat-value,
+    .expert-proof-value
+  ) {
+  font-weight: var(--display-weight);
+}
+:root[data-typeface="junicode"] {
+  --site-font: "Junicode Local", Junicode, Georgia, serif;
+}
+/* Named but not shipped, like the trial and retail serifs above: no open
+   licence or package was found for these, and none is installed here, so they
+   fall back to Georgia until a licensed copy exists on the machine. */
+:root[data-typeface="paragon"] {
+  --site-font: "Paragon Local", Paragon, Georgia, serif;
+}
+:root[data-typeface="remark"] {
+  --site-font: Remark, "Remark Serif", Georgia, serif;
+}
+:root[data-typeface="superior-serif"] {
+  --site-font: "Superior Serif", "LT Superior Serif", Georgia, serif;
+}
+:root[data-typeface="meta-old-french"] {
+  --site-font: "Meta Old French", "MetaOldFrench", Georgia, serif;
+}
+:root[data-typeface="cambo"] {
+  --site-font: Cambo, Georgia, serif;
+}
+:root[data-typeface="goudy-bookletter"] {
+  --site-font: "Goudy Bookletter 1911", Georgia, serif;
+}
+:root[data-typeface="karma"] {
+  --site-font: Karma, Georgia, serif;
+}
+:root[data-typeface="crimson-pro"] {
+  --site-font: "Crimson Pro Variable", "Crimson Pro", Georgia, serif;
+}
+/* Named but not shipped. Recoleta is installed here only as an unlicensed
+   fonnts.com copy; Gambarino and Lastik are Pangram Pangram faces that are free
+   to try for personal use but need a bought licence to embed. */
+:root[data-typeface="recoleta"] {
+  --site-font: Recoleta, "FONTSPRING DEMO - Recoleta", Georgia, serif;
+}
+:root[data-typeface="gambarino"] {
+  --site-font: "Gambarino Local", Gambarino, Georgia, serif;
+}
+:root[data-typeface="lastik"] {
+  --site-font: Lastik, "PP Lastik", Georgia, serif;
 }
 * {
   box-sizing: border-box;
@@ -223,7 +399,7 @@ h4 {
   background: rgb(247 247 246 / 0.9);
   box-shadow: 0 5px 24px rgb(0 0 0 / 0.06);
   backdrop-filter: blur(18px);
-  font-family: var(--site-font);
+  font-family: var(--body-font);
   font-size: 11px;
   line-height: 1;
   opacity: 0;
@@ -365,7 +541,10 @@ h4 {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  color: var(--ink);
+  /* Mercor purple. The token already carries the theme: #6162e4 on paper,
+     lightened to #a9a9ff under [data-theme="dark"] so it clears the dark
+     ground. .logo-mark paints with currentColor, so the mask follows. */
+  color: var(--primary-cta);
 }
 .logo-mark {
   display: inline-block;
@@ -1083,7 +1262,7 @@ span > svg.lucide {
   background: #fff;
 }
 .code-lines {
-  font-family: var(--site-font);
+  font-family: var(--body-font);
   font-size: 8px;
   line-height: 1.9;
   display: flex;
@@ -1135,7 +1314,7 @@ span > svg.lucide {
   margin: 13px 0;
 }
 .formula {
-  font-family: var(--site-font);
+  font-family: var(--body-font);
   font-style: italic;
   font-size: 31px;
   padding: 25px 0 13px;
@@ -1395,7 +1574,7 @@ h3.eyebrow {
   letter-spacing: -0.015em;
 }
 .index-number {
-  font-family: var(--site-font);
+  font-family: var(--body-font);
   font-size: 9px;
   line-height: 1;
   color: #92928c;
@@ -1427,7 +1606,7 @@ h3.eyebrow {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-family: var(--site-font);
+  font-family: var(--body-font);
   font-size: 9px;
   line-height: 1;
   color: #92928c;
@@ -2815,6 +2994,22 @@ h3.eyebrow {
   /* The stroke sits just outside the fill, so it would be clipped by the svg's
      own viewport without this - the frame above still crops the baseline. */
   overflow: visible;
+  transition:
+    fill 0.35s ease,
+    stroke 0.35s ease;
+}
+/* Purple fill on hover, from the same token as the brand mark, so it lightens
+   to #a9a9ff in dark mode instead of going muddy on the near-black ground.
+   Prefixed with :root to outrank the [data-theme="dark"] fill override, which
+   is otherwise equal specificity and sits later in the sheet. */
+:root .footer-wordmark:hover .footer-wordmark-mark {
+  fill: var(--primary-cta);
+  stroke: var(--primary-cta-edge);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark-mark {
+    transition: none;
+  }
 }
 .footer-wordmark-mark path {
   /* Screen-pixel stroke: the mark is scaled ~36x from a 24-unit viewBox, so a
@@ -3911,8 +4106,10 @@ h3.eyebrow {
   --ink: #f1f1ed;
   --muted: #979792;
   --line: rgb(255 255 255 / 0.055);
-  --primary-cta: #a9a9ff;
-  --primary-cta-hover: #c0c0ff;
+  --primary-cta: #9593ff;
+  /* Lighter on hover here, matching the light theme's direction of travel. */
+  --primary-cta-hover: #adabff;
+  --primary-cta-edge: #7a79d1;
   --grain-opacity: 0.035;
 }
 :root[data-theme="dark"] body {
