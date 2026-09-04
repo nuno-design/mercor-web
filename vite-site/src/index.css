@@ -3,6 +3,10 @@
     "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
     system-ui, "Helvetica Neue", Arial, sans-serif;
   --site-font: var(--font-sf-pro);
+  /* Card headings run on their own face, so the page's default pairing is a
+     serif against the sans body. Cycling a typeface points this at the chosen
+     face too, so the whole page can be previewed in one. */
+  --display-font: Spectral, Georgia, serif;
 }
 @font-face {
   font-family: "Suisse Intl Local";
@@ -83,10 +87,12 @@
   --primary-cta: #4a3ef7;
   /* Hover derived from the base, not specified: same hue, ~12% darker. */
   --primary-cta-hover: #4136d9;
-  /* Edge colour: ~18% darker than --primary-cta. Distinct from
-     --primary-cta-hover, which goes LIGHTER in dark mode and so cannot serve
-     as a "darker than the fill" stroke in both themes. */
-  --primary-cta-edge: #3d33cb;
+  /* Edge colour, deliberately well below --primary-cta: at 1.5px on a mark
+     scaled ~8.6x, anything under ~2:1 against the fill reads as no stroke at
+     all. Measured 2.03:1 here and 2.08:1 in dark, so the rim lands the same
+     either way. Distinct from --primary-cta-hover, which goes LIGHTER in dark
+     mode and so cannot serve as a "darker than the fill" stroke. */
+  --primary-cta-edge: #241c8f;
   --muted: #81817f;
   --line: #dededb;
   --page-width: 1200px;
@@ -96,9 +102,11 @@
 }
 :root[data-typeface="suisse"] {
   --site-font: "Suisse Intl Local", Arial, sans-serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="aktiv-grotesk"] {
   --site-font: "Aktiv Grotesk Local", Arial, sans-serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="amiamie"] {
   --site-font: "Amiamie Local", Arial, sans-serif;
@@ -107,25 +115,31 @@
      actually thins the glyphs; the rest of the site keeps the OS default. */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="apfel-grotezk"] {
   --site-font: "Apfel Grotezk Local", Arial, sans-serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="supreme"] {
   --site-font: "Supreme Local", Arial, sans-serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="inter"] {
   --site-font: "Inter Variable", Inter, Arial, sans-serif;
   font-optical-sizing: none;
   font-variation-settings: "opsz" 14;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="inter-display"] {
   --site-font: "Inter Variable", Inter, Arial, sans-serif;
   font-optical-sizing: none;
   font-variation-settings: "opsz" 32;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="geist"] {
   --site-font: "Geist Variable", Geist, Arial, sans-serif;
+  --display-font: var(--site-font);
 }
 /* Serifs. Lora is bundled through Fontsource under the OFL. The rest are named
    rather than shipped: they are trial, retail or Apple system faces that this
@@ -134,41 +148,53 @@
    same arrangement SF Pro has always had here. */
 :root[data-typeface="lora"] {
   --site-font: "Lora Variable", Lora, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="mackinac"] {
   --site-font:
     "P22 Mackinac Pro", "FONTSPRING DEMO - P22 Mackinac Pro Book",
     "P22 Mackinac", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="gelica"] {
   --site-font: Gelica, "FONTSPRING DEMO - Gelica Rg", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="romie"] {
   --site-font: Romie, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="american-typewriter"] {
   --site-font: "American Typewriter", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="loretta"] {
   --site-font: Loretta, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="louize"] {
   --site-font: Louize, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="baskerville"] {
   --site-font: Baskerville, "Libre Baskerville", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="petrona"] {
   --site-font: "Petrona Variable", Petrona, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="eb-garamond"] {
   --site-font: "EB Garamond Variable", "EB Garamond", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="zilla-slab"] {
   --site-font: "Zilla Slab", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="spectral"] {
   --site-font: Spectral, Georgia, serif;
+  --display-font: var(--site-font);
 }
 /* The sans faces - the only ones whose body copy uses the chosen face.
    Classified by each stack's generic fallback (sans-serif vs serif),
@@ -206,9 +232,11 @@
 }
 :root[data-typeface="gelica"] {
   --display-weight: 300;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="loretta"] {
   --display-weight: 200;
+  --display-font: var(--site-font);
 }
 /* Scoped through :root so it outranks the per-element font-weight: 400
    declarations further down the sheet, which would otherwise win on order. */
@@ -226,45 +254,57 @@
 }
 :root[data-typeface="junicode"] {
   --site-font: "Junicode Local", Junicode, Georgia, serif;
+  --display-font: var(--site-font);
 }
 /* Named but not shipped, like the trial and retail serifs above: no open
    licence or package was found for these, and none is installed here, so they
    fall back to Georgia until a licensed copy exists on the machine. */
 :root[data-typeface="paragon"] {
   --site-font: "Paragon Local", Paragon, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="remark"] {
   --site-font: Remark, "Remark Serif", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="superior-serif"] {
   --site-font: "Superior Serif", "LT Superior Serif", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="meta-old-french"] {
   --site-font: "Meta Old French", "MetaOldFrench", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="cambo"] {
   --site-font: Cambo, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="goudy-bookletter"] {
   --site-font: "Goudy Bookletter 1911", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="karma"] {
   --site-font: Karma, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="crimson-pro"] {
   --site-font: "Crimson Pro Variable", "Crimson Pro", Georgia, serif;
+  --display-font: var(--site-font);
 }
 /* Named but not shipped. Recoleta is installed here only as an unlicensed
    fonnts.com copy; Gambarino and Lastik are Pangram Pangram faces that are free
    to try for personal use but need a bought licence to embed. */
 :root[data-typeface="recoleta"] {
   --site-font: Recoleta, "FONTSPRING DEMO - Recoleta", Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="gambarino"] {
   --site-font: "Gambarino Local", Gambarino, Georgia, serif;
+  --display-font: var(--site-font);
 }
 :root[data-typeface="lastik"] {
   --site-font: Lastik, "PP Lastik", Georgia, serif;
+  --display-font: var(--site-font);
 }
 * {
   box-sizing: border-box;
@@ -808,6 +848,7 @@ span > svg.lucide {
 
 .home-hero-card-title {
   display: inline-flex;
+  font-family: var(--display-font);
   align-items: center;
   margin-top: 200px;
   color: var(--ink);
@@ -2113,6 +2154,7 @@ h3.eyebrow {
 }
 .apex-board-title {
   display: inline-flex;
+  font-family: var(--display-font);
   align-items: center;
   color: var(--ink);
   font-size: 22px;
@@ -2449,6 +2491,7 @@ h3.eyebrow {
   display: flex;
   align-items: flex-start;
   gap: 8px;
+  font-family: var(--display-font);
   max-width: 340px;
   margin-top: 44px;
   color: var(--ink);
@@ -2736,6 +2779,7 @@ h3.eyebrow {
 }
 .press-card-title {
   display: flex;
+  font-family: var(--display-font);
   align-items: flex-start;
   width: fit-content;
   gap: 4px;
@@ -4109,7 +4153,7 @@ h3.eyebrow {
   --primary-cta: #9593ff;
   /* Lighter on hover here, matching the light theme's direction of travel. */
   --primary-cta-hover: #adabff;
-  --primary-cta-edge: #7a79d1;
+  --primary-cta-edge: #5f5dbf;
   --grain-opacity: 0.035;
 }
 :root[data-theme="dark"] body {
