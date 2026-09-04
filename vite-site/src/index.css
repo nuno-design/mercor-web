@@ -89,16 +89,16 @@
   font-weight: 400;
   --paper: #f9fafb;
   --ink: #1a1a1a;
-  --primary-cta: #4a3ef7;
+  --primary-cta: #2d2df9;
   --selection-bg: var(--primary-cta);
   /* Hover derived from the base, not specified: same hue, ~12% darker. */
-  --primary-cta-hover: #4136d9;
+  --primary-cta-hover: color-mix(in srgb, var(--primary-cta) 88%, #000);
   /* Edge colour, deliberately well below --primary-cta: at 1.5px on a mark
      scaled ~8.6x, anything under ~2:1 against the fill reads as no stroke at
      all. Measured 2.03:1 here and 2.08:1 in dark, so the rim lands the same
      either way. Distinct from --primary-cta-hover, which goes LIGHTER in dark
      mode and so cannot serve as a "darker than the fill" stroke. */
-  --primary-cta-edge: #241c8f;
+  --primary-cta-edge: color-mix(in srgb, var(--primary-cta) 58%, #000);
   --muted: #81817f;
   --line: #dededb;
   --page-width: 1200px;
@@ -423,7 +423,7 @@ a {
 }
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #7971b3;
+  outline: 2px solid var(--primary-cta);
 }
 button {
   cursor: pointer;
@@ -646,17 +646,22 @@ h4 {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  /* Mercor purple. The token already carries the theme: #6162e4 on paper,
-     lightened to #a9a9ff under [data-theme="dark"] so it clears the dark
-     ground. .logo-mark paints with currentColor, so the mask follows. */
   color: var(--primary-cta);
 }
 .logo-mark {
+  --brand-gradient-light: color-mix(in srgb, var(--primary-cta) 38%, #fff);
+  --brand-gradient-base: var(--primary-cta);
+  --brand-gradient-deep: color-mix(in srgb, var(--primary-cta) 76%, #000);
   display: inline-block;
   flex: 0 0 auto;
   width: 32px;
   height: 24px;
-  background-color: currentColor;
+  background: linear-gradient(
+    135deg,
+    var(--brand-gradient-light) 0%,
+    var(--brand-gradient-base) 52%,
+    var(--brand-gradient-deep) 100%
+  );
   -webkit-mask: url("/assets/mercor-logo.svg") center / contain no-repeat;
   mask: url("/assets/mercor-logo.svg") center / contain no-repeat;
 }
@@ -885,6 +890,8 @@ span > svg.lucide {
 :is(.apex-board, .enterprise-track, .blog-card, .press-card) {
   position: relative;
   isolation: isolate;
+  color: inherit;
+  text-decoration: none;
 }
 :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
   content: "";
@@ -892,44 +899,70 @@ span > svg.lucide {
   inset: -16px 0 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
+  /* Low-opacity monochrome noise dithers the 8-bit colour ramp, preventing
+     broad horizontal bands without reading as a visible texture. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E"),
+    linear-gradient(
     to bottom,
     var(--primary-cta) 0%,
-    color-mix(in srgb, var(--primary-cta) 45%, transparent) 26%,
-    color-mix(in srgb, var(--primary-cta) 10%, transparent) 48%,
+    color-mix(in srgb, var(--primary-cta) 90.25%, transparent) 3.25%,
+    color-mix(in srgb, var(--primary-cta) 81%, transparent) 6.5%,
+    color-mix(in srgb, var(--primary-cta) 72.25%, transparent) 9.75%,
+    color-mix(in srgb, var(--primary-cta) 64%, transparent) 13%,
+    color-mix(in srgb, var(--primary-cta) 56.25%, transparent) 16.25%,
+    color-mix(in srgb, var(--primary-cta) 49%, transparent) 19.5%,
+    color-mix(in srgb, var(--primary-cta) 42.25%, transparent) 22.75%,
+    color-mix(in srgb, var(--primary-cta) 36%, transparent) 26%,
+    color-mix(in srgb, var(--primary-cta) 30.25%, transparent) 29.25%,
+    color-mix(in srgb, var(--primary-cta) 25%, transparent) 32.5%,
+    color-mix(in srgb, var(--primary-cta) 20.25%, transparent) 35.75%,
+    color-mix(in srgb, var(--primary-cta) 16%, transparent) 39%,
+    color-mix(in srgb, var(--primary-cta) 12.25%, transparent) 42.25%,
+    color-mix(in srgb, var(--primary-cta) 9%, transparent) 45.5%,
+    color-mix(in srgb, var(--primary-cta) 6.25%, transparent) 48.75%,
+    color-mix(in srgb, var(--primary-cta) 4%, transparent) 52%,
+    color-mix(in srgb, var(--primary-cta) 2.25%, transparent) 55.25%,
+    color-mix(in srgb, var(--primary-cta) 1%, transparent) 58.5%,
+    color-mix(in srgb, var(--primary-cta) 0.25%, transparent) 61.75%,
     transparent 65%
-  );
+    );
+  background-repeat: repeat, no-repeat;
+  background-size: 128px 128px, 100% 100%;
+  background-blend-mode: soft-light, normal;
   opacity: 0;
   transition: opacity 280ms ease;
 }
 .home-hero-card::before {
   bottom: 10%;
-  background-size: 100% 99%;
-  background-repeat: no-repeat;
+  background-size: 128px 128px, 100% 99%;
+  background-repeat: repeat, no-repeat;
 }
 .apex-board::before {
   bottom: 12%;
-  background-size: 100% 80%;
-  background-repeat: no-repeat;
+  background-size: 128px 128px, 100% 80%;
+  background-repeat: repeat, no-repeat;
 }
 .enterprise-track::before {
   bottom: auto;
   height: 180px;
 }
 .blog-card::before {
-  bottom: 32.5%;
+  top: 0;
+  bottom: auto;
+  height: 50%;
+  transform: none;
 }
-:is(.apex-board, .enterprise-track, .blog-card, .press-card):has(:focus-visible)::before {
+:is(.apex-board, .enterprise-track, .blog-card, .press-card):is(:focus-visible, :has(:focus-visible))::before {
   opacity: 1;
 }
-:root .apex-board:has(:focus-visible) .apex-board-title,
-:root .apex-board:has(:focus-visible) .apex-board-title > span,
-:root .enterprise-track:has(:focus-visible) .enterprise-track-icon,
-:root .blog-card:has(:focus-visible) .blog-card-eyebrow,
-:root .press-card:has(:focus-visible) .press-card-outlet {
+:root .apex-board:is(:focus-visible, :has(:focus-visible)) .apex-board-title,
+:root .apex-board:is(:focus-visible, :has(:focus-visible)) .apex-board-title > span,
+:root .enterprise-track:is(:focus-visible, :has(:focus-visible)) .enterprise-track-icon,
+:root .press-card:is(:focus-visible, :has(:focus-visible)) .press-card-outlet {
   color: #fff;
 }
-.apex-board:has(:focus-visible) .apex-board-description {
+.apex-board:is(:focus-visible, :has(:focus-visible)) .apex-board-description {
   color: #fff;
 }
 .home-hero-card:focus-visible::before {
@@ -948,7 +981,6 @@ span > svg.lucide {
   :root .apex-board:hover .apex-board-title,
   :root .apex-board:hover .apex-board-title > span,
   :root .enterprise-track:hover .enterprise-track-icon,
-  :root .blog-card:hover .blog-card-eyebrow,
   :root .press-card:hover .press-card-outlet {
     color: #fff;
   }
@@ -966,16 +998,15 @@ span > svg.lucide {
 }
 .home-hero-card-eyebrow {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.25;
 }
-.home-hero-card-eyebrow svg {
-  flex: 0 0 auto;
-}
+.home-hero-card-eyebrow svg { flex: 0 0 auto; }
 /* Trim the label's box down to its cap block so align-items:center centres the
    icon on the CAPS rather than on the line box (whose centre sits ~0.4px lower
    because of the font's descent). Font-independent, so it survives the typeface
@@ -983,12 +1014,51 @@ span > svg.lucide {
 .home-hero-card-eyebrow > span {
   text-box: trim-both cap alphabetic;
 }
-/* Sized against the label's CAP height, not its em box: the label is uppercase
-   at 11px (~7.8px caps), so a 12px icon overhangs it top and bottom and reads
-   as misaligned even when it is centred to within half a pixel. */
-.home-hero-card-eyebrow > svg.lucide {
-  width: 12px;
-  height: 12px;
+.persona-mark {
+  --persona-light: color-mix(in srgb, var(--primary-cta) 38%, #fff);
+  --persona-base: var(--primary-cta);
+  --persona-deep: color-mix(in srgb, var(--primary-cta) 76%, #000);
+  position: static;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+.persona-tone-light {
+  stop-color: var(--persona-light);
+}
+.persona-tone-base {
+  stop-color: var(--persona-base);
+}
+.persona-tone-deep {
+  stop-color: var(--persona-deep);
+}
+.persona-fill-light {
+  fill: var(--persona-light);
+}
+.persona-fill-base {
+  fill: var(--persona-base);
+}
+.persona-fill-deep {
+  fill: var(--persona-deep);
+}
+.persona-tone-light,
+.persona-tone-base,
+.persona-tone-deep,
+.persona-fill-light,
+.persona-fill-base,
+.persona-fill-deep {
+  transition:
+    stop-color 0.2s ease,
+    fill 0.2s ease;
+}
+.home-hero-card:is(:hover, :focus-visible) .persona-mark {
+  --persona-light: #fff;
+  --persona-base: #e8e6ff;
+  --persona-deep: #c8c4ff;
 }
 
 .home-hero-card-title {
@@ -1037,6 +1107,7 @@ span > svg.lucide {
     .home-hero-card:not(:hover)
     > :is(
       .home-hero-card-eyebrow,
+      .persona-mark,
       .home-hero-card-title,
       .home-hero-card-description
     ) {
@@ -1047,6 +1118,7 @@ span > svg.lucide {
   .home-hero-card:not(:focus-visible)
   > :is(
     .home-hero-card-eyebrow,
+    .persona-mark,
     .home-hero-card-title,
     .home-hero-card-description
   ) {
@@ -2140,7 +2212,7 @@ h3.eyebrow {
 .carousel-dots button:hover {
   background: #a5a59e;
 }
-/* The current page widens into a track that stays grey; the purple fill inside
+/* The current page widens into a track that stays grey; the brand-blue fill inside
    it runs the length of ROLE_PAGE_MS, so the dash doubles as the page timer.
    Width, not scaleX - scaling would distort the pill's end caps. */
 .carousel-dots button::before {
@@ -2287,6 +2359,7 @@ h3.eyebrow {
   margin-inline: 0;
 }
 .apex-board {
+  display: block;
   padding: 0 24px;
 }
 .apex-board + .apex-board {
@@ -2531,9 +2604,14 @@ h3.eyebrow {
   min-width: 0;
   overflow: hidden;
   background:
-    radial-gradient(circle at 76% 24%, rgb(238 187 245 / 0.86), transparent 36%),
-    radial-gradient(circle at 18% 82%, rgb(48 41 132 / 0.96), transparent 48%),
-    linear-gradient(120deg, #342a8a 0%, #665cff 52%, #efb8dc 100%);
+    radial-gradient(circle at 76% 24%, color-mix(in srgb, var(--primary-cta) 22%, #fff), transparent 36%),
+    radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--primary-cta) 75%, #000), transparent 48%),
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--primary-cta) 70%, #000) 0%,
+      var(--primary-cta) 52%,
+      color-mix(in srgb, var(--primary-cta) 18%, #fff) 100%
+    );
 }
 .blog-feature-art::after {
   content: "";
@@ -2623,9 +2701,8 @@ h3.eyebrow {
 }
 /* No min-height: the row is sized by its tallest card's content, so the
    dividing rules stop exactly where the content does instead of hanging past
-   it. The airy gap under the eyebrow comes from .blog-card-content's
-   margin-top, which is spacing between content rather than a floor under it. */
-.blog-card > a {
+   it. */
+.blog-card > .card-body {
   display: flex;
   flex-direction: column;
 }
@@ -2753,27 +2830,27 @@ h3.eyebrow {
 .blog-card:last-child {
   border-right: 1px solid var(--line);
 }
-.blog-card-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.25;
-  text-transform: none;
-  letter-spacing: normal;
-}
-.blog-card-eyebrow > svg {
-  flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
-  stroke-width: 1.5;
-}
 .blog-card-content {
   display: flex;
   flex-direction: column;
-  margin-top: 190px;
+  margin-top: 36px;
   padding-bottom: 4px;
+}
+.blog-card-artwork {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  margin-top: 0;
+  /* Keep the card surface exact behind the full-bleed supplied artwork. */
+  background-color: var(--paper);
+}
+.blog-card-artwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+  mix-blend-mode: normal;
 }
 .blog-card-date {
   color: var(--muted);
@@ -2826,7 +2903,7 @@ h3.eyebrow {
     border-top: 1px solid var(--line);
   }
   .blog-card-content {
-    margin-top: 110px;
+    margin-top: 36px;
   }
 }
 @media (max-width: 680px) {
@@ -2844,7 +2921,7 @@ h3.eyebrow {
     border-left: 0;
   }
   .blog-card-content {
-    margin-top: 72px;
+    margin-top: 36px;
   }
   .blog-card-title {
     margin-top: 14px;
@@ -2883,7 +2960,7 @@ h3.eyebrow {
 .press-card:last-child {
   border-right: 1px solid var(--line);
 }
-.press-card > a {
+.press-card > .card-body {
   display: flex;
   flex-direction: column;
   padding: 0 20px 4px;
@@ -2959,8 +3036,8 @@ h3.eyebrow {
 :is(
     .apex-board > *,
     .enterprise-track > *,
-    .blog-card > a,
-    .press-card > a
+    .blog-card > .card-body,
+    .press-card > .card-body
   ) {
   transition: opacity 0.2s ease;
 }
@@ -2969,8 +3046,8 @@ h3.eyebrow {
   .enterprise-grid:has(.enterprise-track:hover)
     .enterprise-track:not(:hover)
     > *,
-  .blog-grid:has(.blog-card:hover) .blog-card:not(:hover) > a,
-  .press-grid:has(.press-card:hover) .press-card:not(:hover) > a {
+  .blog-grid:has(.blog-card:hover) .blog-card:not(:hover) > .card-body,
+  .press-grid:has(.press-card:hover) .press-card:not(:hover) > .card-body {
     opacity: 0.38;
   }
 }
@@ -2980,8 +3057,8 @@ h3.eyebrow {
 .enterprise-grid:has(.enterprise-track:focus-within)
   .enterprise-track:not(:focus-within)
   > *,
-.blog-grid:has(.blog-card:focus-within) .blog-card:not(:focus-within) > a,
-.press-grid:has(.press-card:focus-within) .press-card:not(:focus-within) > a {
+.blog-grid:has(.blog-card:focus-within) .blog-card:not(:focus-within) > .card-body,
+.press-grid:has(.press-card:focus-within) .press-card:not(:focus-within) > .card-body {
   opacity: 0.38;
 }
 @media (max-width: 900px) {
@@ -3030,7 +3107,7 @@ h3.eyebrow {
     border-right: 0;
     border-left: 0;
   }
-  .press-card > a {
+  .press-card > .card-body {
     padding: 26px 0 24px;
   }
   .press-mark {
@@ -3175,6 +3252,9 @@ h3.eyebrow {
   overflow: hidden;
 }
 .footer-wordmark-mark {
+  --brand-gradient-light: color-mix(in srgb, var(--primary-cta) 38%, #fff);
+  --brand-gradient-base: var(--primary-cta);
+  --brand-gradient-deep: color-mix(in srgb, var(--primary-cta) 76%, #000);
   display: block;
   width: 100%;
   height: auto;
@@ -3186,6 +3266,18 @@ h3.eyebrow {
   transition:
     fill 0.35s ease,
     stroke 0.35s ease;
+}
+.brand-gradient-light {
+  stop-color: var(--brand-gradient-light);
+}
+.brand-gradient-base {
+  stop-color: var(--brand-gradient-base);
+}
+.brand-gradient-deep {
+  stop-color: var(--brand-gradient-deep);
+}
+:root .footer-wordmark:not(.is-physics):not(.is-collage):not(.is-blueprint):not(.is-mosaic) #footer-mark-shape {
+  fill: url("#footer-brand-gradient");
 }
 .footer-wordmark:focus-visible {
   outline: 2px solid var(--primary-cta);
@@ -3269,7 +3361,7 @@ h3.eyebrow {
   --collage-outline: #303030;
 }
 :root .footer-wordmark.is-collage #footer-mark-shape {
-  /* Match the clipped artwork beneath its antialiased edge so the purple
+  /* Match the clipped artwork beneath its antialiased edge so the brand-blue
      default logo cannot show through as a fringe. */
   fill: var(--collage-ground);
   stroke: var(--collage-outline);
@@ -4279,6 +4371,9 @@ h3.eyebrow {
     margin-top: 0;
     font-size: 18px;
   }
+  .persona-mark {
+    margin-top: 0;
+  }
   .home-hero-card-description {
     min-height: 0;
   }
@@ -4379,7 +4474,7 @@ h3.eyebrow {
   .press-heading-support {
     margin-top: 28px;
   }
-  .press-card > a {
+  .press-card > .card-body {
     min-height: 230px;
     padding: 24px 0;
   }
@@ -4428,7 +4523,7 @@ h3.eyebrow {
   --ink: #f1f1ed;
   --muted: #979792;
   --line: rgb(255 255 255 / 0.055);
-  --primary-cta: #665aff;
+  --primary-cta: #4668ff;
   /* Keep white selected text readable against the lighter dark-theme accent. */
   --selection-bg: color-mix(in srgb, var(--primary-cta) 70%, #000);
   /* Lighter on hover here, matching the light theme's direction of travel. */
@@ -4548,16 +4643,16 @@ h3.eyebrow {
 :root .apex-board-title:is(:hover, :focus-visible) > span,
 :root .blog-card-title:hover,
 :root .blog-card-title:hover > svg,
-:root .blog-card > a:focus-visible .blog-card-title,
-:root .blog-card > a:focus-visible .blog-card-title > svg,
+:root .blog-card:focus-visible .blog-card-title,
+:root .blog-card:focus-visible .blog-card-title > svg,
 :root .blog-feature-title:hover,
 :root .blog-feature-title:hover > svg,
 :root .blog-feature:focus-visible .blog-feature-title,
 :root .blog-feature:focus-visible .blog-feature-title > svg,
 :root .press-card-title:hover,
 :root .press-card-title:hover > svg,
-:root .press-card > a:focus-visible .press-card-title,
-:root .press-card > a:focus-visible .press-card-title > svg,
+:root .press-card:focus-visible .press-card-title,
+:root .press-card:focus-visible .press-card-title > svg,
 :root .resource-title h3:hover,
 :root .resource:focus-visible .resource-title h3 {
   color: var(--primary-cta);

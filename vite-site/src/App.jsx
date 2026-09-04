@@ -6,9 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import {
   ArrowUpRight,
-  Atom,
-  BookOpen,
-  Building2,
   ChartNoAxesColumn,
   Check,
   ChevronRight,
@@ -17,8 +14,6 @@ import {
   Navigation,
   Pause,
   Play,
-  UserRound,
-  UsersRound,
   Volume2,
   VolumeX,
   Workflow,
@@ -1168,31 +1163,111 @@ function VisualTile({ type, tone = "teal", className = "" }) {
   );
 }
 
+function PersonaGradientStops() {
+  return (
+    <>
+      <stop className="persona-tone-light" />
+      <stop className="persona-tone-base" offset=".52" />
+      <stop className="persona-tone-deep" offset="1" />
+    </>
+  );
+}
+
+function PersonaMark({ type }) {
+  if (type === "experts") {
+    return (
+      <svg className="persona-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="experts-fill" x1="5" y1="4" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+            <PersonaGradientStops />
+          </linearGradient>
+        </defs>
+        <g fill="url(#experts-fill)">
+          <path d="M4 4h12v12C9.37 16 4 10.63 4 4Z" />
+          <path d="M28 4v12H16C16 9.37 21.37 4 28 4Z" />
+          <path d="M28 28H16V16c6.63 0 12 5.37 12 12Z" />
+          <path d="M4 28V16h12c0 6.63-5.37 12-12 12Z" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (type === "labs") {
+    return (
+      <svg className="persona-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="labs-fill" x1="6" y1="5" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+            <PersonaGradientStops />
+          </linearGradient>
+        </defs>
+        <g fill="url(#labs-fill)">
+          <circle cx="11" cy="11" r="7" />
+          <circle cx="21" cy="11" r="7" />
+          <circle cx="11" cy="21" r="7" />
+          <circle cx="21" cy="21" r="7" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (type === "companies") {
+    return (
+      <svg className="persona-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="companies-fill" x1="5" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <PersonaGradientStops />
+          </linearGradient>
+        </defs>
+        <g fill="url(#companies-fill)">
+          <rect x="10" y="3" width="12" height="7" />
+          <rect x="3" y="10" width="7" height="12" />
+          <rect x="22" y="10" width="7" height="12" />
+          <rect x="10" y="22" width="12" height="7" />
+        </g>
+      </svg>
+    );
+  }
+
+  return (
+    <svg className="persona-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="enterprises-fill" x1="5" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <PersonaGradientStops />
+        </linearGradient>
+      </defs>
+      <g fill="url(#enterprises-fill)">
+        <path d="M9 5v22C3.7 23.2 3.7 8.8 9 5Z" opacity=".34" />
+        <path d="M17 5v22C8.4 23.2 8.4 8.8 17 5Z" opacity=".68" />
+        <path d="M28 5v22C14.7 25.8 14.7 6.2 28 5Z" />
+      </g>
+    </svg>
+  );
+}
 function Hero() {
   const paths = [
     {
-      icon: UserRound,
+      mark: "enterprises",
       eyebrow: "Experts",
       title: "Find work",
       description: "Join a global network of experts solving frontier AI challenges",
       href: WORK,
     },
     {
-      icon: Atom,
+      mark: "companies",
       eyebrow: "AI labs",
       title: "Evaluate models",
       description: "Measure performance on economically valuable work",
       href: `${MERCOR}/apex/`,
     },
     {
-      icon: UsersRound,
+      mark: "experts",
       eyebrow: "Companies",
       title: "Hire experts",
       description: "Access domain experts across 300+ professional fields",
       href: CONTACT,
     },
     {
-      icon: Building2,
+      mark: "labs",
       eyebrow: "Enterprises",
       title: "Transform enterprises",
       description: "Turn AI into measurable business value",
@@ -1221,10 +1296,10 @@ function Hero() {
           </div>
         </div>
         <nav className="home-hero-grid" aria-label="Choose your path">
-          {paths.map(({ icon: Icon, eyebrow, title, description, href }) => (
+          {paths.map(({ mark, eyebrow, title, description, href }) => (
             <a className="home-hero-card" href={href} key={title}>
               <span className="home-hero-card-eyebrow">
-                <Icon aria-hidden="true" size={16} strokeWidth={1.5} />
+                <PersonaMark type={mark} />
                 <span>{eyebrow}</span>
               </span>
               <span className="home-hero-card-title">
@@ -1635,11 +1710,11 @@ function ResearchSection() {
 
       <div className="apex-grid">
         {benchmarks.map(({ name, href, description, results }) => (
-          <article className="apex-board" key={name}>
-            <a className="apex-board-title" href={href}>
+          <a className="apex-board" href={href} aria-label={name} key={name}>
+            <span className="apex-board-title">
               {name}
               <span aria-hidden="true"><ChevronRight /></span>
-            </a>
+            </span>
             <p className="apex-board-description">{description}</p>
             <ol className="apex-rank-list">
               {results.map(([lab, model, effort, score], i) => (
@@ -1656,7 +1731,7 @@ function ResearchSection() {
                 </li>
               ))}
             </ol>
-          </article>
+          </a>
         ))}
       </div>
     </section>
@@ -1720,20 +1795,20 @@ function EnterpriseSection() {
 
       <div className="enterprise-grid">
         {enterpriseTracks.map(({ icon: Icon, name, cta, href, points }) => (
-          <article className="enterprise-track" key={name}>
+          <a className="enterprise-track" href={href} aria-label={name} key={name}>
             <Icon className="enterprise-track-icon" aria-hidden="true" />
-            <a className="apex-board-title" href={href}>
+            <span className="apex-board-title">
               {name}
-            </a>
+            </span>
             <ul className="enterprise-points">
               {points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
             </ul>
-            <a className="home-hero-supporting-link enterprise-cta" href={href}>
+            <span className="home-hero-supporting-link enterprise-cta">
               {cta} <ArrowUpRight aria-hidden="true" />
-            </a>
-          </article>
+            </span>
+          </a>
         ))}
       </div>
     </section>
@@ -1744,30 +1819,34 @@ const blogPosts = [
   {
     date: "Jul 9, 2026",
     title: "Mercor to acquire Deeptune",
+    image: "/assets/blog/deeptune-theme-v11.png",
+    href: `${MERCOR}/blog/mercor-to-acquire-deeptune/`,
     description:
       "Mercor's five million experts plus Deeptune's platform make it possible to build realistic training environments across more industries and roles.",
-    category: "Company",
   },
   {
     date: "Aug 8, 2026",
     title: "Part 3: When AI strengthens the investment thesis",
+    image: "/assets/blog/investment-theme-v11.png",
+    href: `${MERCOR}/blog/ai-due-diligence-case-study/`,
     description:
       "How investment teams can apply AI without diluting the judgment behind a strong thesis.",
-    category: "Enterprise",
   },
   {
     date: "Aug 27, 2026",
     title: "Your AI should earn underwriting authority the way a new underwriter does",
+    image: "/assets/blog/underwriting-theme-v11.png",
+    href: `${MERCOR}/blog/ai-underwriting-evals/`,
     description:
       "Why reliable AI earns greater autonomy through evidence, controls, and continuous feedback.",
-    category: "Enterprise",
   },
   {
     date: "Aug 8, 2026",
     title: "Part 2: An AI due diligence framework for private equity",
+    image: "/assets/blog/diligence-theme-v11.png",
+    href: `${MERCOR}/blog/ai-due-diligence-framework/`,
     description:
       "A practical framework for evaluating AI opportunities across the private equity workflow.",
-    category: "Enterprise",
   },
 ];
 
@@ -1791,11 +1870,10 @@ function BlogSection() {
 
       <div className="blog-grid">
         {blogPosts.map((post) => (
-          <article className="blog-card" key={post.title}>
-            <a href={`${MERCOR}/blog/`}>
-              <span className="blog-card-eyebrow">
-                <BookOpen aria-hidden="true" />
-                <span>{post.category}</span>
+          <a className="blog-card" href={post.href} aria-label={post.title} key={post.title}>
+            <div className="card-body">
+              <span className="blog-card-artwork">
+                <img src={post.image} alt="" width="1448" height="1086" loading="lazy" decoding="async" />
               </span>
               <span className="blog-card-content">
                 <span className="blog-card-date">{post.date}</span>
@@ -1805,8 +1883,8 @@ function BlogSection() {
                 </span>
                 <span className="blog-card-description">{post.description}</span>
               </span>
-            </a>
-          </article>
+            </div>
+          </a>
         ))}
       </div>
     </section>
@@ -1861,8 +1939,8 @@ function PressSection() {
 
       <div className="press-grid">
         {pressStories.map(({ outlet, mark, markClass, title, href }) => (
-          <article className="press-card" key={outlet}>
-            <a href={href} target="_blank" rel="noreferrer">
+          <a className="press-card" href={href} target="_blank" rel="noreferrer" aria-label={`${outlet}: ${title}`} key={outlet}>
+            <div className="card-body">
               <span className="press-card-outlet">{outlet}</span>
               <span className={`press-mark ${markClass}`} aria-hidden="true">
                 {mark}
@@ -1873,8 +1951,8 @@ function PressSection() {
                   <ChevronRight aria-hidden="true" />
                 </span>
               </span>
-            </a>
-          </article>
+            </div>
+          </a>
         ))}
       </div>
     </section>
@@ -1988,11 +2066,11 @@ function Footer() {
       <div className="page-width">
         <div className="footer-lede">
           <p className="eyebrow footer-eyebrow">Mercor</p>
-          <a className="footer-invitation" href={CONTACT}>
+          <p className="footer-invitation">
             Human intelligence{" "}
             <br />
             for frontier AI
-          </a>
+          </p>
         </div>
         <div className="footer-columns">
           {columns.map(([label, links]) => (
@@ -2058,6 +2136,11 @@ function Footer() {
               room by the frame instead. */}
           <svg className="footer-wordmark-mark" viewBox="0 0 32.5859 23.3958" aria-hidden="true">
             <defs>
+              <linearGradient id="footer-brand-gradient" x1="0" y1="0" x2="32.5859" y2="23.3958" gradientUnits="userSpaceOnUse">
+                <stop className="brand-gradient-light" />
+                <stop className="brand-gradient-base" offset=".52" />
+                <stop className="brand-gradient-deep" offset="1" />
+              </linearGradient>
               <clipPath id="footer-professions-clip">
                 <path d="M11.429 0.0183685L14.0336 0.0109811C14.8326 0.00996522 15.6971 -0.030902 16.4898 0.083944C16.759 0.122965 17.0403 0.345268 17.2473 0.540464C17.9705 1.22243 17.8389 2.27392 17.8438 3.2366C17.8507 4.41032 17.8141 5.59909 17.8539 6.77235C17.8671 7.16233 18.0047 7.5209 18.2696 7.76782C18.5095 7.99289 18.8178 8.09379 19.123 8.04706C19.3499 8.01007 19.5605 7.88853 19.7234 7.70049C20.0368 7.34085 20.6217 6.27339 20.9005 5.81271C21.8555 4.23488 22.7839 2.6131 23.7425 1.03892C24.0034 0.610748 24.4678 0.11599 24.9313 0.0721204C26.0572 -0.034275 27.2448 0.0104732 28.3822 0.00520883C29.2994 0.0362408 30.2666 -0.0580105 31.1763 0.0671795C31.8323 0.157505 32.5262 1.05258 32.5543 1.81213C32.5947 2.89307 32.5789 3.97555 32.5789 5.05243L32.5777 11.5547L32.5785 18.1591C32.5789 19.2559 32.603 20.3794 32.5622 21.4674C32.5238 22.4912 31.7796 23.3436 30.9004 23.3662C30.0809 23.3875 29.267 23.3879 28.4447 23.3709C27.1007 23.3436 25.465 23.7915 25.0446 21.7911C24.9286 21.2286 24.9733 20.5443 24.9749 19.968L24.9836 17.0269C24.9852 16.4796 25.0002 15.9306 24.9693 15.3866C24.9199 14.5221 24.4294 13.9107 23.6535 14.0451C23.2417 14.1162 23.0419 14.4358 22.8124 14.7932L19.6585 20.0728C19.1487 20.9299 18.6051 21.8774 18.0706 22.7073C17.7811 23.1016 17.2749 23.3773 16.8204 23.3709C15.9737 23.3589 14.9137 23.5837 14.2363 22.8458C13.6442 22.2012 13.659 21.3626 13.659 20.5013C13.6591 18.7581 13.6752 17.0259 13.6584 15.2845C13.6938 14.2317 12.4011 13.5916 11.8054 14.3702C11.3613 14.9507 10.9277 15.7449 10.5465 16.391L8.17208 20.3836C7.72415 21.1395 7.26556 21.955 6.77397 22.6671C6.41241 23.1912 5.96871 23.3565 5.40289 23.3699C4.69585 23.3861 3.92504 23.3833 3.21623 23.3796C2.78215 23.3778 1.75335 23.4157 1.3836 23.3233C1.08139 23.2499 0.801382 23.0836 0.572407 22.8421C0.129698 22.3674 0.0105797 21.7892 0.00816484 21.1053C-0.00339474 17.8419 -0.00137557 14.5771 0.00614608 11.3136C0.00670031 11.0809 0.0230497 10.7623 0.0617268 10.53C0.177837 9.83191 0.670941 9.18624 1.26432 9.00199C1.75758 8.85939 2.34965 8.91236 2.85677 8.90972C3.81523 8.90478 4.76901 8.93577 5.72668 8.91804C6.33102 8.90718 8.247 8.72561 8.5 8.04706C8.97827 7.61701 8.95499 6.6485 8.97827 6.13666C9.02526 5.1042 8.86493 2.29534 9.04264 1.42128C9.11093 1.07863 9.25673 0.763602 9.46488 0.50902C9.94824 -0.0855288 10.7858 0.0375787 11.429 0.0183685Z" />
                 <path d="M0 1C0 0.447716 0.447715 0 1 0L5.02869 0C5.58098 0 6.02869 0.447715 6.02869 1V4.87833C6.02869 5.43061 5.58098 5.87833 5.02869 5.87833H1C0.447716 5.87833 0 5.43061 0 4.87833V1Z" />

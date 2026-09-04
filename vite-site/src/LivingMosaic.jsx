@@ -105,11 +105,11 @@ export default function LivingMosaic() {
       <defs>
         <filter id="mosaic-mercor-duotone" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feColorMatrix type="saturate" values="0" />
-          {/* Indigo shadows, Mercor purple midtones (#4a3ef7), pale highlights. */}
+          {/* Deep-blue shadows, Mercor blue midtones (#2d2df9), pale highlights. */}
           <feComponentTransfer>
-            <feFuncR type="table" tableValues="0.118 0.290 0.976" />
-            <feFuncG type="table" tableValues="0.090 0.243 0.980" />
-            <feFuncB type="table" tableValues="0.420 0.969 0.984" />
+            <feFuncR type="table" tableValues="0.055 0.176 0.976" />
+            <feFuncG type="table" tableValues="0.055 0.176 0.980" />
+            <feFuncB type="table" tableValues="0.390 0.976 0.984" />
           </feComponentTransfer>
         </filter>
       </defs>
