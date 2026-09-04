@@ -90,6 +90,97 @@ not Mercor's official website. Rates and metrics are snapshots, not guarantees.
 - https://www.mercor.com/stories/jared/
 - Social-preview image: https://www.mercor.com/mercor-logo-white.png
 
+## Human portrait mosaic
+
+Updated September 4, 2026: the active mosaic uses a fixed set of distinct
+workplace/corporate photographs, one file per tile, without random cycling or
+modulo reuse. The 52 current images are 480×480 JPEGs stored in
+`public/assets/photos/professionals/`.
+They are decorative stock imagery, not named employees or endorsements.
+Sources are free Unsplash photos under https://unsplash.com/license.
+
+- ThisisEngineering: https://unsplash.com/photos/smiling-woman-presenting-at-whiteboard-TXxiFuQLBKQ
+- Daria Pimkina: https://unsplash.com/photos/woman-in-blue-dress-shirt-and-blue-denim-jeans-standing-beside-brown-wooden-chair-tYaccl19A3Q
+- LinkedIn Sales Solutions: https://unsplash.com/photos/woman-wearing-grey-striped-dress-shirt-sitting-down-near-brown-wooden-table-in-front-of-white-laptop-computer-wS73LE0GnKs
+- Campaign Creators: https://unsplash.com/photos/woman-sitting-at-table-e6n7uoEnYbA
+- Studio Republic: https://unsplash.com/photos/man-in-gray-sweatshirt-sitting-on-chair-in-front-of-imac-fotKKqWNMQ4
+- Olga Zhuravleva: https://unsplash.com/photos/woman-in-black-long-sleeve-shirt-and-black-pants-A3MleA0jtoE
+- Clay Elliot: https://unsplash.com/photos/woman-in-red-cardigan-smiling-mpDV4xaFP8c
+- Christina @ wocintechchat.com: https://unsplash.com/photos/shallow-focus-photo-of-woman-in-gray-jacket-0Zx1bDv5BNY
+- Christina @ wocintechchat.com: https://unsplash.com/photos/woman-on-focus-photography-SJvDxw0azqw
+- Alex Starnes: https://unsplash.com/photos/smiling-woman-in-yellow-blazer-holding-tablet-PK_t0Lrh7MM
+- Microsoft Edge: https://unsplash.com/photos/a-woman-using-a-laptop-1N49Cn7P0Fg
+- Brooke Cagle: https://unsplash.com/photos/woman-sitting-around-table-holding-tablet-JBwcenOuRCg
+- LinkedIn Sales Solutions: https://unsplash.com/photos/woman-in-orange-long-sleeve-shirt-sitting-beside-table-with-macbook-pro-QgYvORVDdd8
+- Tim van der Kuip: https://unsplash.com/photos/man-sitting-on-chair-wearing-gray-crew-neck-long-sleeved-shirt-using-apple-magic-keyboard-CPs2X8JYmS8
+
+- LinkedIn Sales Solutions: https://unsplash.com/photos/man-standing-beside-wall-pAtA8xe_iVM
+- Danny Ocean: https://unsplash.com/photos/man-in-gray-suit-jacket-smiling-ehUYU820lcA
+- bruce mars: https://unsplash.com/photos/man-using-smartphone-on-chair-8YG31Xn4dSw
+- Bobby Barr: https://unsplash.com/photos/man-in-black-suit-jacket-holding-white-ceramic-mug-4ghz4KQWYD0
+- Icons8 Team: https://unsplash.com/photos/man-sitting-on-chair-beside-laptop-computer-and-teacup-m0oSTE_MjsI
+- Jason Goodman: https://unsplash.com/photos/man-smiling-in-room-fXVx1opWGxM
+- Christina @ wocintechchat.com M: https://unsplash.com/photos/woman-sitting-infront-of-monitor-cnDMn1v7hl8
+- TECNIC Bioprocess Solutions: https://unsplash.com/photos/a-woman-is-working-at-her-office-desk-9ygN5kqUmNE
+- Armin Narimani: https://unsplash.com/photos/a-man-sitting-on-a-couch-using-a-laptop-computer-9Y5kAd6TdVs
+- Peter Jones: https://unsplash.com/photos/man-in-blue-suit-jacket-holding-white-tablet-computer-Zyvs2R55HMI
+- Rémi Devaux: https://unsplash.com/photos/a-man-in-a-suit-writing-on-a-laptop-qkG6zB8Z0jY
+- Moughit Fawzi: https://unsplash.com/photos/a-man-in-a-suit-sitting-at-a-table-with-a-laptop-RZ4iCj_9Yho
+- ZBRA Marketing: https://unsplash.com/photos/a-person-sitting-at-a-desk-mQMCOmWqXNw
+- Alex Hudson: https://unsplash.com/photos/smiling-man-holding-cup-and-using-smartphone-7AgqAZbogOQ
+- Austin Distel: https://unsplash.com/photos/man-sitting-on-sofa-while-using-laptop-VvAcrVa56fc
+- LinkedIn Sales Solutions: https://unsplash.com/photos/man-sitting-on-gray-arm-chair-using-silver-laptop-computer-on-building-balcony-at-daytime-nysVe5rsJtc
+
+- Miguelangel Miquelena: https://unsplash.com/photos/man-tapping-on-laptop-computer-EJ3aJ9AuYtg
+- Joseph Frank: https://unsplash.com/photos/man-sitting-near-table-with-laptop-and-smartphone-near-window-XGC_1eH_ZGI
+- Marc Mintel: https://unsplash.com/photos/woman-in-black-and-white-striped-long-sleeve-shirt-sitting-on-chair-FB3aGPxvg20
+- Rodeo Project Management Software: https://unsplash.com/photos/man-in-black-shirt-sitting-on-chair-ciSEiMxDT4E
+
+The denser eight-column layout also uses six distinct portraits from the
+earlier set: Jurica Koletić, Jake Nackos, Štefan Štefančík, Albert Dera,
+Rachel McDermott, and César Rincón. No photograph is assigned twice.
+
+### Additional photos for the detached 4×4 square
+
+The square contains 16 distinct photos; the main letterform retains its 36 photos.
+
+- [krakenimages — man in white dress shirt sitting beside woman in black long sleeve shirt](https://unsplash.com/photos/man-in-white-dress-shirt-sitting-beside-woman-in-black-long-sleeve-shirt-376KN_ISplE)
+- [Ali Morshedlou — man wearing black notched lapel suit jacket in focus photography](https://unsplash.com/photos/man-wearing-black-notched-lapel-suit-jacket-in-focus-photography-WMD64tMfc4k)
+- [Filip Rankovic Grobgaard — a man in a suit standing in a room](https://unsplash.com/photos/a-man-in-a-suit-standing-in-a-room-WZXvaEjjqRw)
+- [Tony Luginsland — a man in a suit posing for a picture](https://unsplash.com/photos/a-man-in-a-suit-posing-for-a-picture-bbOOTiq-EPA)
+- [Christian Buehner — smiling man with glasses and beard portrait](https://unsplash.com/photos/smiling-man-with-glasses-and-beard-portrait-DItYlc26zVI)
+- [Joseph Gonzalez — man wearing white V-neck shirt](https://unsplash.com/photos/man-wearing-white-v-neck-shirt-iFgRcqHznqg)
+- [lucas Favre — a man with a beard and glasses standing in front of a white wall](https://unsplash.com/photos/a-man-with-a-beard-and-glasses-standing-in-front-of-a-white-wall-_kwpH8O-dNo)
+- [Jeppe Mønster — a man in a suit and tie posing for a picture](https://unsplash.com/photos/a-man-in-a-suit-and-tie-posing-for-a-picture-qIZNyuZe638)
+- [Zahir Namane — A smiling man in a dark blazer and black turtleneck against a stone pillar](https://unsplash.com/photos/man-in-blazer-and-turtleneck-hwc7eIQiTCE)
+- [Giorgio Trovato — a woman with long blonde hair wearing a black shirt](https://unsplash.com/photos/a-woman-with-long-blonde-hair-wearing-a-black-shirt-VzusBjHlKM8)
+- [Abu Saeid — A man sitting in front of three computer monitors](https://unsplash.com/photos/a-man-sitting-in-front-of-three-computer-monitors-fdGTi4IcaJc)
+- [Tim Bish — a man sitting in front of two computer monitors](https://unsplash.com/photos/a-man-sitting-in-front-of-two-computer-monitors-kf97kfjlkHM)
+
+### Earlier portrait set and retained photo credits
+
+Added September 4, 2026. The logo mosaic uses real stock photographs from
+Unsplash, not AI-generated faces or identified Mercor experts. These images
+are decorative and do not imply the subjects work with or endorse Mercor.
+Local 240×240 JPEG copies are in `public/assets/photos/mosaic/`; the monochrome
+treatment is applied in CSS. Downloaded under https://unsplash.com/license.
+
+- Jurica Koletić: https://unsplash.com/photos/man-wearing-henley-top-portrait-7YVZYZeITc8
+- Good Faces: https://unsplash.com/photos/a-woman-with-an-afro-is-looking-at-the-camera-xmSWVeGEnJw
+- Aiony Haust: https://unsplash.com/photos/woman-wearing-black-crew-neck-shirt-3TLl_97HNJo
+- Jimmy Fermin: https://unsplash.com/photos/woman-staring-directly-at-camera-near-pink-wall-bqe0J0b26RQ
+- Jake Nackos: https://unsplash.com/photos/woman-in-white-crew-neck-shirt-smiling-IF9TK5Uy-KI
+- Albert Dera: https://unsplash.com/photos/mans-grey-and-black-shirt-ILip77SbmOE
+- Štefan Štefančík: https://unsplash.com/photos/smiling-woman-wearing-white-and-black-pinstriped-collared-top-QXevDflbl8A
+- Filipp Romanovski: https://unsplash.com/photos/woman-in-black-scoop-neck-shirt-CGKYNN3uuVo
+- Philip Martin: https://unsplash.com/photos/man-standing-near-balcony-5aGUyCW_PJw
+- Lucas Gouvêa: https://unsplash.com/photos/man-wearing-black-shirt-aoEwuEH7YAs
+- Andrey Zvyagintsev: https://unsplash.com/photos/woman-in-black-long-sleeve-shirt-x0c6vTO5ibA
+- Ayo Ogunseinde: https://unsplash.com/photos/woman-looking-sideways-leaning-on-white-wall-6W4F62sN_yI
+- César Rincón: https://unsplash.com/photos/grayscale-photo-of-man-XHVpWcr5grQ
+- Rachel McDermott: https://unsplash.com/photos/grayscale-photo-of-woman-wearing-necklace-and-top-0fN7Fxv1eWA
+- Christopher Campbell: https://unsplash.com/photos/shallow-focus-photography-of-woman-outdoor-during-day-rDEOVtE7vOs
+
 ## Landscape photography
 
 Photography found via web image search and served from local copies:

@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Lenis from "lenis";
+import ProfessionPhysics from "./ProfessionPhysics";
+import EditorialCollage from "./EditorialCollage";
+import LivingMosaic from "./LivingMosaic";
+import Blueprint from "./Blueprint";
 import "lenis/dist/lenis.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -72,7 +76,7 @@ function ThemeController() {
     const applyTheme = (theme) => {
       root.dataset.theme = theme;
       root.style.colorScheme = theme;
-      themeColor?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#f7f7f6");
+      themeColor?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#f9fafb");
       try {
         localStorage.setItem("mercor-theme", theme);
       } catch {
@@ -1888,6 +1892,21 @@ function GetStarted() {
 }
 
 function Footer() {
+  const [logoStage, setLogoStage] = useState(0);
+  useEffect(() => {
+    // Fresh mounts start at zero; also reset when restored from browser cache.
+    const resetLogo = () => setLogoStage(0);
+    window.addEventListener("pageshow", resetLogo);
+    return () => window.removeEventListener("pageshow", resetLogo);
+  }, []);
+  const cycleLogo = () => setLogoStage((stage) => (stage + 1) % 5);
+  const logoAction = [
+    "Drop profession pills inside Mercor",
+    "Explore the human expertise collage inside Mercor",
+    "Explore the Mercor blueprint",
+    "Explore the living mosaic inside Mercor",
+    "Return to the blue Mercor logo",
+  ][logoStage];
   const columns = [
     [
       "Experts",
@@ -1983,10 +2002,23 @@ function Footer() {
             ))}
           </nav>
         </div>
-        {/* Oversized mark closing the footer, cropped by its own frame so it
-            reads as a graphic device rather than a second logo. Decorative:
-            the accessible name already lives in the Brand link above. */}
-        <div className="footer-wordmark" aria-hidden="true">
+        {/* Cycle through the mark, profession pills, and editorial collage. */}
+        <div
+          className={`footer-wordmark${logoStage === 1 ? " is-physics" : logoStage === 2 ? " is-collage" : logoStage === 3 ? " is-blueprint" : logoStage === 4 ? " is-mosaic" : ""}`}
+          data-logo-stage={logoStage}
+          role="button"
+          tabIndex={0}
+          aria-label={logoAction}
+          onClick={cycleLogo}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              if (!event.repeat) cycleLogo();
+            } else if (event.key === "Escape") {
+              setLogoStage(0);
+            }
+          }}
+        >
           {/* Inlined rather than masked like .logo-mark: a CSS mask can only
               fill a shape, and this one needs a stroke as well as a fill.
               The viewBox is the artwork's measured bounds, not the file's
@@ -1995,13 +2027,236 @@ function Footer() {
               grid's right edge. Trimmed, the shapes span the box exactly and
               line up with the columns above; the stroke's outer half is given
               room by the frame instead. */}
-          <svg className="footer-wordmark-mark" viewBox="0 0 32.5859 23.3958">
+          <svg className="footer-wordmark-mark" viewBox="0 0 32.5859 23.3958" aria-hidden="true">
+            <defs>
+              <clipPath id="footer-professions-clip">
+                <path d="M11.429 0.0183685L14.0336 0.0109811C14.8326 0.00996522 15.6971 -0.030902 16.4898 0.083944C16.759 0.122965 17.0403 0.345268 17.2473 0.540464C17.9705 1.22243 17.8389 2.27392 17.8438 3.2366C17.8507 4.41032 17.8141 5.59909 17.8539 6.77235C17.8671 7.16233 18.0047 7.5209 18.2696 7.76782C18.5095 7.99289 18.8178 8.09379 19.123 8.04706C19.3499 8.01007 19.5605 7.88853 19.7234 7.70049C20.0368 7.34085 20.6217 6.27339 20.9005 5.81271C21.8555 4.23488 22.7839 2.6131 23.7425 1.03892C24.0034 0.610748 24.4678 0.11599 24.9313 0.0721204C26.0572 -0.034275 27.2448 0.0104732 28.3822 0.00520883C29.2994 0.0362408 30.2666 -0.0580105 31.1763 0.0671795C31.8323 0.157505 32.5262 1.05258 32.5543 1.81213C32.5947 2.89307 32.5789 3.97555 32.5789 5.05243L32.5777 11.5547L32.5785 18.1591C32.5789 19.2559 32.603 20.3794 32.5622 21.4674C32.5238 22.4912 31.7796 23.3436 30.9004 23.3662C30.0809 23.3875 29.267 23.3879 28.4447 23.3709C27.1007 23.3436 25.465 23.7915 25.0446 21.7911C24.9286 21.2286 24.9733 20.5443 24.9749 19.968L24.9836 17.0269C24.9852 16.4796 25.0002 15.9306 24.9693 15.3866C24.9199 14.5221 24.4294 13.9107 23.6535 14.0451C23.2417 14.1162 23.0419 14.4358 22.8124 14.7932L19.6585 20.0728C19.1487 20.9299 18.6051 21.8774 18.0706 22.7073C17.7811 23.1016 17.2749 23.3773 16.8204 23.3709C15.9737 23.3589 14.9137 23.5837 14.2363 22.8458C13.6442 22.2012 13.659 21.3626 13.659 20.5013C13.6591 18.7581 13.6752 17.0259 13.6584 15.2845C13.6938 14.2317 12.4011 13.5916 11.8054 14.3702C11.3613 14.9507 10.9277 15.7449 10.5465 16.391L8.17208 20.3836C7.72415 21.1395 7.26556 21.955 6.77397 22.6671C6.41241 23.1912 5.96871 23.3565 5.40289 23.3699C4.69585 23.3861 3.92504 23.3833 3.21623 23.3796C2.78215 23.3778 1.75335 23.4157 1.3836 23.3233C1.08139 23.2499 0.801382 23.0836 0.572407 22.8421C0.129698 22.3674 0.0105797 21.7892 0.00816484 21.1053C-0.00339474 17.8419 -0.00137557 14.5771 0.00614608 11.3136C0.00670031 11.0809 0.0230497 10.7623 0.0617268 10.53C0.177837 9.83191 0.670941 9.18624 1.26432 9.00199C1.75758 8.85939 2.34965 8.91236 2.85677 8.90972C3.81523 8.90478 4.76901 8.93577 5.72668 8.91804C6.33102 8.90718 8.247 8.72561 8.5 8.04706C8.97827 7.61701 8.95499 6.6485 8.97827 6.13666C9.02526 5.1042 8.86493 2.29534 9.04264 1.42128C9.11093 1.07863 9.25673 0.763602 9.46488 0.50902C9.94824 -0.0855288 10.7858 0.0375787 11.429 0.0183685Z" />
+                <path d="M0 1C0 0.447716 0.447715 0 1 0L5.02869 0C5.58098 0 6.02869 0.447715 6.02869 1V4.87833C6.02869 5.43061 5.58098 5.87833 5.02869 5.87833H1C0.447716 5.87833 0 5.43061 0 4.87833V1Z" />
+              </clipPath>
+            </defs>
+            <g id="footer-mark-shape">
             <path d="M11.429 0.0183685L14.0336 0.0109811C14.8326 0.00996522 15.6971 -0.030902 16.4898 0.083944C16.759 0.122965 17.0403 0.345268 17.2473 0.540464C17.9705 1.22243 17.8389 2.27392 17.8438 3.2366C17.8507 4.41032 17.8141 5.59909 17.8539 6.77235C17.8671 7.16233 18.0047 7.5209 18.2696 7.76782C18.5095 7.99289 18.8178 8.09379 19.123 8.04706C19.3499 8.01007 19.5605 7.88853 19.7234 7.70049C20.0368 7.34085 20.6217 6.27339 20.9005 5.81271C21.8555 4.23488 22.7839 2.6131 23.7425 1.03892C24.0034 0.610748 24.4678 0.11599 24.9313 0.0721204C26.0572 -0.034275 27.2448 0.0104732 28.3822 0.00520883C29.2994 0.0362408 30.2666 -0.0580105 31.1763 0.0671795C31.8323 0.157505 32.5262 1.05258 32.5543 1.81213C32.5947 2.89307 32.5789 3.97555 32.5789 5.05243L32.5777 11.5547L32.5785 18.1591C32.5789 19.2559 32.603 20.3794 32.5622 21.4674C32.5238 22.4912 31.7796 23.3436 30.9004 23.3662C30.0809 23.3875 29.267 23.3879 28.4447 23.3709C27.1007 23.3436 25.465 23.7915 25.0446 21.7911C24.9286 21.2286 24.9733 20.5443 24.9749 19.968L24.9836 17.0269C24.9852 16.4796 25.0002 15.9306 24.9693 15.3866C24.9199 14.5221 24.4294 13.9107 23.6535 14.0451C23.2417 14.1162 23.0419 14.4358 22.8124 14.7932L19.6585 20.0728C19.1487 20.9299 18.6051 21.8774 18.0706 22.7073C17.7811 23.1016 17.2749 23.3773 16.8204 23.3709C15.9737 23.3589 14.9137 23.5837 14.2363 22.8458C13.6442 22.2012 13.659 21.3626 13.659 20.5013C13.6591 18.7581 13.6752 17.0259 13.6584 15.2845C13.6938 14.2317 12.4011 13.5916 11.8054 14.3702C11.3613 14.9507 10.9277 15.7449 10.5465 16.391L8.17208 20.3836C7.72415 21.1395 7.26556 21.955 6.77397 22.6671C6.41241 23.1912 5.96871 23.3565 5.40289 23.3699C4.69585 23.3861 3.92504 23.3833 3.21623 23.3796C2.78215 23.3778 1.75335 23.4157 1.3836 23.3233C1.08139 23.2499 0.801382 23.0836 0.572407 22.8421C0.129698 22.3674 0.0105797 21.7892 0.00816484 21.1053C-0.00339474 17.8419 -0.00137557 14.5771 0.00614608 11.3136C0.00670031 11.0809 0.0230497 10.7623 0.0617268 10.53C0.177837 9.83191 0.670941 9.18624 1.26432 9.00199C1.75758 8.85939 2.34965 8.91236 2.85677 8.90972C3.81523 8.90478 4.76901 8.93577 5.72668 8.91804C6.33102 8.90718 8.247 8.72561 8.5 8.04706C8.97827 7.61701 8.95499 6.6485 8.97827 6.13666C9.02526 5.1042 8.86493 2.29534 9.04264 1.42128C9.11093 1.07863 9.25673 0.763602 9.46488 0.50902C9.94824 -0.0855288 10.7858 0.0375787 11.429 0.0183685Z" />
             <path d="M0 1C0 0.447716 0.447715 0 1 0L5.02869 0C5.58098 0 6.02869 0.447715 6.02869 1V4.87833C6.02869 5.43061 5.58098 5.87833 5.02869 5.87833H1C0.447716 5.87833 0 5.43061 0 4.87833V1Z" />
+            </g>
+            {logoStage === 1 && <ProfessionPhysics run={1} />}
+            {logoStage === 2 && <EditorialCollage />}
+            {logoStage === 4 && <LivingMosaic />}
+            {logoStage === 3 && <Blueprint />}
           </svg>
         </div>
       </div>
     </footer>
+  );
+}
+
+const CURSOR_TARGETS = "a[href], button:not(:disabled), [role=button], input:not(:disabled):not([type=hidden]), select:not(:disabled), summary"
+
+function CustomCursor() {
+  const cursorRef = useRef(null);
+  const shapeRef = useRef(null);
+
+  useEffect(() => {
+    const cursor = cursorRef.current;
+    const shape = shapeRef.current;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!cursor || !shape) return;
+
+    let audioContext = null;
+    let lastHoverSound = 0;
+    const soundTarget = (target) => {
+      const element = target instanceof Element ? target.closest(CURSOR_TARGETS) : null;
+      return element && !element.closest('[aria-disabled="true"], [inert], :disabled') ? element : null;
+    };
+    const unlockAudio = () => {
+      if (typeof window.AudioContext !== "function") return;
+      try {
+        audioContext ??= new AudioContext();
+        if (audioContext.state === "suspended") void audioContext.resume().catch(() => {});
+      } catch { /* Audio may be unavailable in an embedded browser. */ }
+    };
+    const playSound = (kind) => {
+      if (document.hidden || audioContext?.state !== "running") return;
+      const hover = kind === "hover";
+      const now = audioContext.currentTime + 0.005;
+      const duration = hover ? 0.028 : 0.045;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(hover ? 1050 : 680, now);
+      oscillator.frequency.exponentialRampToValueAtTime(hover ? 740 : 340, now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(hover ? 0.012 : 0.024, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.005);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    };
+    const hoverSound = (event) => {
+      if (event.pointerType !== "mouse" || !event.isTrusted) return;
+      const target = soundTarget(event.target);
+      if (!target || target === soundTarget(event.relatedTarget)) return;
+      const now = performance.now();
+      if (now - lastHoverSound < 80) return;
+      lastHoverSound = now;
+      // Browsers permit hover audio only after the first user interaction.
+      playSound("hover");
+    };
+    const clickSound = (event) => {
+      if (!event.isTrusted || !soundTarget(event.target)) return;
+      unlockAudio();
+      if (audioContext?.state === "suspended") {
+        void audioContext.resume().then(() => playSound("click")).catch(() => {});
+      } else playSound("click");
+    };
+    let positioned = false;
+    let animationFrame = 0;
+    let previousTime = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const updateLogoContrast = () => {
+      // Hit-test the eased cursor position, not the entire SVG bounding box:
+      // the gaps between the logo's lobes should retain the regular cursor.
+      const hit = document.elementFromPoint(currentX, currentY);
+      cursor.dataset.overLogo = String(Boolean(hit?.closest("#footer-mark-shape")));
+    };
+
+    const render = (time) => {
+      const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16;
+      previousTime = time;
+      const amount = 1 - Math.exp(-elapsed / 70);
+      currentX += (targetX - currentX) * amount;
+      currentY += (targetY - currentY) * amount;
+      cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+      updateLogoContrast();
+
+      if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+        animationFrame = requestAnimationFrame(render);
+      } else {
+        currentX = targetX;
+        currentY = targetY;
+        cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        animationFrame = 0;
+      }
+    };
+
+    const move = (event) => {
+      if (!finePointer.matches || event.pointerType !== "mouse" || document.hidden) return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+
+      if (!positioned) {
+        currentX = targetX;
+        currentY = targetY;
+        cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        positioned = true;
+      } else if (!animationFrame) {
+        previousTime = 0;
+        animationFrame = requestAnimationFrame(render);
+      }
+
+      document.documentElement.classList.add("has-custom-cursor");
+      cursor.dataset.visible = "true";
+      cursor.dataset.interactive = String(event.target instanceof Element && Boolean(event.target.closest(CURSOR_TARGETS)));
+      updateLogoContrast();
+    };
+
+    const hide = () => {
+      cursor.dataset.visible = "false";
+      document.documentElement.classList.remove("has-custom-cursor");
+      positioned = false;
+      previousTime = 0;
+      cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      gsap.killTweensOf(shape);
+      gsap.set(shape, { scale: 1 });
+    };
+
+    const leave = (event) => {
+      if (!event.relatedTarget) hide();
+    };
+
+    const pressEmptySpace = (event) => {
+      move(event);
+      if (!positioned || event.pointerType !== "mouse" || event.button !== 0 || !(event.target instanceof Element) || event.target.closest(CURSOR_TARGETS)) return;
+
+      gsap.fromTo(shape, { scale: 0.85 }, { scale: 1, duration: 0.16, ease: "power2.out", overwrite: true });
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof window.AudioContext !== "function") return;
+      audioContext ??= new AudioContext();
+
+      const play = () => {
+        if (audioContext.state !== "running") return;
+        const now = audioContext.currentTime + 0.01;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(720, now);
+        oscillator.frequency.exponentialRampToValueAtTime(420, now + 0.018);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.018, now + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.024);
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          gain.disconnect();
+        };
+      };
+      if (audioContext.state === "suspended") {
+        void audioContext.resume().then(play).catch(() => {});
+      } else {
+        play();
+      }
+    };
+
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", updateLogoContrast, { passive: true });
+    document.addEventListener("pointerdown", pressEmptySpace);
+    document.addEventListener("pointerdown", unlockAudio, { passive: true });
+    document.addEventListener("pointerover", hoverSound, { passive: true });
+    document.addEventListener("click", clickSound, true);
+    window.addEventListener("blur", hide);
+    window.addEventListener("pageshow", hide);
+    window.addEventListener("pagehide", hide);
+    const handleVisibility = () => {
+      if (document.hidden) hide();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    document.addEventListener("pointerout", leave);
+    document.addEventListener("pointercancel", hide);
+    finePointer.addEventListener("change", hide);
+
+    return () => {
+      document.documentElement.classList.remove("has-custom-cursor");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", updateLogoContrast);
+      document.removeEventListener("pointerdown", pressEmptySpace);
+      document.removeEventListener("pointerdown", unlockAudio);
+      document.removeEventListener("pointerover", hoverSound);
+      document.removeEventListener("click", clickSound, true);
+      window.removeEventListener("blur", hide);
+      window.removeEventListener("pageshow", hide);
+      window.removeEventListener("pagehide", hide);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      document.removeEventListener("pointerout", leave);
+      document.removeEventListener("pointercancel", hide);
+      finePointer.removeEventListener("change", hide);
+      cancelAnimationFrame(animationFrame);
+      gsap.killTweensOf(shape);
+      void audioContext?.close();
+    };
+  }, []);
+
+  return (
+    <div ref={cursorRef} className="custom-cursor" aria-hidden="true">
+      <span ref={shapeRef} className="custom-cursor-shape" />
+    </div>
   );
 }
 
@@ -2011,6 +2266,7 @@ export default function App() {
       <SmoothScroll />
       <ThemeController />
       <RevealAnimations />
+      <CustomCursor />
       <a className="skip-link" href="#main">
         Skip to content
       </a>

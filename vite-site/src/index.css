@@ -84,12 +84,13 @@
   font-family: var(--body-font);
   font-size: 14px;
   color: #1a1a1a;
-  background: #f7f7f6;
+  background: #f9fafb;
   font-synthesis: none;
   font-weight: 400;
-  --paper: #f7f7f6;
+  --paper: #f9fafb;
   --ink: #1a1a1a;
   --primary-cta: #4a3ef7;
+  --selection-bg: var(--primary-cta);
   /* Hover derived from the base, not specified: same hue, ~12% darker. */
   --primary-cta-hover: #4136d9;
   /* Edge colour, deliberately well below --primary-cta: at 1.5px on a mark
@@ -445,7 +446,9 @@ h4 {
   font-weight: 400;
 }
 ::selection {
-  background: #dedbf0;
+  background: var(--selection-bg);
+  color: #fff;
+  text-shadow: none;
 }
 .page-width {
   width: calc(100% - 96px);
@@ -477,7 +480,7 @@ h4 {
   padding: 4px 10px 4px 4px;
   border: 1px solid rgb(26 26 26 / 0.12);
   border-radius: 5px;
-  background: rgb(247 247 246 / 0.9);
+  background: rgb(249 250 251 / 0.9);
   box-shadow: 0 5px 24px rgb(0 0 0 / 0.06);
   backdrop-filter: blur(18px);
   font-family: var(--body-font);
@@ -567,9 +570,9 @@ h4 {
   height: 82px;
   background: linear-gradient(
     to bottom,
-    rgb(247 247 246 / 0.98) 0%,
-    rgb(247 247 246 / 0.93) 55%,
-    rgb(247 247 246 / 0.68) 76%,
+    var(--paper) 0%,
+    color-mix(in srgb, var(--paper) 93%, transparent) 55%,
+    color-mix(in srgb, var(--paper) 68%, transparent) 76%,
     transparent 100%
   );
   pointer-events: none;
@@ -628,7 +631,7 @@ h4 {
 }
 .site-header.menu-open {
   transform: translate3d(0, 0, 0);
-  background: rgb(247 247 246 / 0.9);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
   backdrop-filter: blur(22px);
 }
 .header-inner {
@@ -872,11 +875,91 @@ span > svg.lucide {
 }
 .home-hero-card {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: 0 20px;
   border-left: 1px solid var(--line);
+}
+:is(.apex-board, .enterprise-track, .blog-card, .press-card) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
+  content: "";
+  position: absolute;
+  inset: -16px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--primary-cta) 0%,
+    color-mix(in srgb, var(--primary-cta) 45%, transparent) 26%,
+    color-mix(in srgb, var(--primary-cta) 10%, transparent) 48%,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+.home-hero-card::before {
+  bottom: 10%;
+  background-size: 100% 99%;
+  background-repeat: no-repeat;
+}
+.apex-board::before {
+  bottom: 12%;
+  background-size: 100% 80%;
+  background-repeat: no-repeat;
+}
+.enterprise-track::before {
+  bottom: auto;
+  height: 180px;
+}
+.blog-card::before {
+  bottom: 32.5%;
+}
+:is(.apex-board, .enterprise-track, .blog-card, .press-card):has(:focus-visible)::before {
+  opacity: 1;
+}
+:root .apex-board:has(:focus-visible) .apex-board-title,
+:root .apex-board:has(:focus-visible) .apex-board-title > span,
+:root .enterprise-track:has(:focus-visible) .enterprise-track-icon,
+:root .blog-card:has(:focus-visible) .blog-card-eyebrow,
+:root .press-card:has(:focus-visible) .press-card-outlet {
+  color: #fff;
+}
+.apex-board:has(:focus-visible) .apex-board-description {
+  color: #fff;
+}
+.home-hero-card:focus-visible::before {
+  opacity: 1;
+}
+.home-hero-card:focus-visible .home-hero-card-eyebrow {
+  color: #fff;
+}
+@media (hover: hover) {
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card):hover::before {
+    opacity: 1;
+  }
+  .home-hero-card:hover .home-hero-card-eyebrow {
+    color: #fff;
+  }
+  :root .apex-board:hover .apex-board-title,
+  :root .apex-board:hover .apex-board-title > span,
+  :root .enterprise-track:hover .enterprise-track-icon,
+  :root .blog-card:hover .blog-card-eyebrow,
+  :root .press-card:hover .press-card-outlet {
+    color: #fff;
+  }
+  .apex-board:hover .apex-board-description {
+    color: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
+    transition: none;
+  }
 }
 .home-hero-card:last-child {
   border-right: 1px solid var(--line);
@@ -2196,17 +2279,12 @@ h3.eyebrow {
   padding-left: 32px;
   padding-top: calc(12px * 1.25 + 20px);
 }
-/* Three boards divided by internal rules rather than boxed into cards, so the
-   section stays open at the page edges and reads as one continuous table.
-   The grid overhangs its gutter by exactly one board's padding, so the first
-   and last board still line up with the page edge without being the only two
-   that skip a gutter - every column then yields the same content width, which
-   the bars depend on: they are read against each other across boards. */
+/* Equal column gutters keep the benchmark bars comparable across boards. */
 .apex-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 78px;
-  margin-inline: -24px;
+  margin-top: 112px;
+  margin-inline: 0;
 }
 .apex-board {
   padding: 0 24px;
@@ -2246,7 +2324,7 @@ h3.eyebrow {
   letter-spacing: -0.005em;
 }
 .apex-rank-list {
-  margin: 30px 0 0;
+  margin: 120px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -2325,13 +2403,12 @@ h3.eyebrow {
   padding-bottom: 144px;
   border-top: 1px solid var(--line);
 }
-/* Same open-edge rule idiom as .apex-grid: only the internal tracks are
-   divided, while the outer content aligns with the page frame. */
+/* Match the benchmark column gutters and separator treatment. */
 .enterprise-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 78px;
-  margin-inline: -24px;
+  margin-top: 112px;
+  margin-inline: 0;
 }
 .enterprise-track {
   display: flex;
@@ -2345,7 +2422,7 @@ h3.eyebrow {
 .enterprise-track-icon {
   width: 24px;
   height: 24px;
-  margin-bottom: 32px;
+  margin-bottom: 80px;
   color: var(--ink);
   stroke-width: 1.35;
   transition: color 0.2s ease;
@@ -2355,7 +2432,7 @@ h3.eyebrow {
   color: var(--ink);
 }
 .enterprise-points {
-  margin: 48px 0 0;
+  margin: 28px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -2813,6 +2890,8 @@ h3.eyebrow {
 }
 .press-mark {
   display: flex;
+  translate: 0 16px;
+  margin-top: 32px;
   min-height: 210px;
   align-items: center;
   color: var(--ink);
@@ -3077,6 +3156,7 @@ h3.eyebrow {
    bottom of the page - white on paper, so it reads as a tonal shift rather
    than a second logo competing with the one in the bar above. */
 .footer-wordmark {
+  cursor: pointer;
   /* The clip box is pushed 6px past the content on three sides and pulled back
      by an equal negative margin. That keeps the mark itself exactly grid-width
      - its edges land on the same lines as the columns above - while the outer
@@ -3098,8 +3178,8 @@ h3.eyebrow {
   display: block;
   width: 100%;
   height: auto;
-  fill: #fff;
-  stroke: var(--line);
+  fill: var(--primary-cta);
+  stroke: var(--primary-cta-edge);
   /* The stroke sits just outside the fill, so it would be clipped by the svg's
      own viewport without this - the frame above still crops the baseline. */
   overflow: visible;
@@ -3107,20 +3187,153 @@ h3.eyebrow {
     fill 0.35s ease,
     stroke 0.35s ease;
 }
-/* Purple fill on hover, from the same token as the brand mark, so it lightens
-   to #a9a9ff in dark mode instead of going muddy on the near-black ground.
-   Prefixed with :root to outrank the [data-theme="dark"] fill override, which
-   is otherwise equal specificity and sits later in the sheet. */
-:root .footer-wordmark:hover .footer-wordmark-mark {
-  fill: var(--primary-cta);
-  stroke: var(--primary-cta-edge);
+.footer-wordmark:focus-visible {
+  outline: 2px solid var(--primary-cta);
+  outline-offset: 4px;
+}
+:root .footer-wordmark.is-physics .footer-wordmark-mark {
+  fill: color-mix(in srgb, var(--paper) 95%, var(--ink));
+  stroke: var(--line);
+}
+.profession-physics {
+  pointer-events: none;
+}
+.footer-wordmark.is-collage {
+  /* Derive the light collage from the page's cool gray, including its rules. */
+  --collage-ground: color-mix(in srgb, var(--paper) 95%, #000);
+  --collage-surface: var(--paper);
+  --collage-edge: color-mix(in srgb, var(--paper) 86%, #000);
+  --collage-ink: color-mix(in srgb, var(--paper) 20%, #000);
+  --collage-muted: color-mix(in srgb, var(--paper) 53%, #000);
+  --collage-outline: color-mix(in srgb, var(--paper) 90%, #000);
+}
+.editorial-collage {
+  pointer-events: none;
+  animation: collage-arrive 350ms ease-out both;
+  font-family: var(--site-font);
+}
+.footer-wordmark.is-blueprint {
+  --blueprint-ink: var(--primary-cta);
+}
+:root .footer-wordmark.is-blueprint #footer-mark-shape {
+  fill: color-mix(in srgb, var(--blueprint-ink) 3%, var(--paper));
+  stroke: var(--blueprint-ink);
+}
+:root:not([data-theme="dark"]) .footer-wordmark.is-blueprint #footer-mark-shape {
+  fill: #fff;
+}
+.footer-wordmark.is-blueprint #footer-mark-shape path {
+  stroke-width: 1;
+}
+.logo-blueprint {
+  pointer-events: none;
+  animation: collage-arrive 350ms ease-out both;
+  font-family: var(--site-font);
+}
+.logo-blueprint path {
+  vector-effect: none;
+}
+.logo-blueprint text {
+  fill: var(--blueprint-ink);
+  stroke: none;
+}
+.blueprint-construction {
+  stroke-dasharray: 3 5;
+  opacity: 0.3;
+}
+.blueprint-dimension text,
+.blueprint-note,
+.blueprint-index {
+  font-family: ui-monospace, monospace;
+  font-size: 7px;
+  letter-spacing: 0.2px;
+}
+.blueprint-title {
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+}
+.blueprint-note {
+  opacity: 0.75;
+}
+.blueprint-leader,
+.blueprint-registration {
+  opacity: 0.55;
+}
+:root[data-theme="dark"] .footer-wordmark.is-collage {
+  --collage-ground: #202020;
+  --collage-surface: #282828;
+  --collage-edge: #414141;
+  --collage-ink: #dedede;
+  --collage-muted: #979797;
+  --collage-outline: #303030;
+}
+:root .footer-wordmark.is-collage #footer-mark-shape {
+  /* Match the clipped artwork beneath its antialiased edge so the purple
+     default logo cannot show through as a fringe. */
+  fill: var(--collage-ground);
+  stroke: var(--collage-outline);
+}
+.footer-wordmark-mark .editorial-collage path {
+  vector-effect: none;
+}
+:root .footer-wordmark.is-mosaic #footer-mark-shape {
+  fill: var(--paper);
+  stroke: var(--line);
+}
+.living-mosaic {
+  --mosaic-gap: var(--paper);
+  --mosaic-tile: #fff;
+  color: #505050;
+  pointer-events: none;
+  font-family: var(--site-font);
+  animation: collage-arrive 550ms ease-out both;
+}
+.mosaic-tile { animation: collage-arrive 700ms ease-out both; }
+.mosaic-face { filter: url(#mosaic-mercor-duotone); }
+:root[data-theme="dark"] .living-mosaic {
+  --mosaic-gap: var(--paper);
+  --mosaic-tile: #333333;
+  color: #dedede;
+}
+.collage-meta {
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+  fill: var(--collage-muted);
+}
+.collage-portrait {
+  filter: grayscale(1) contrast(0.95);
+}
+@keyframes collage-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.profession-pill rect {
+  fill: #fff;
+  stroke: #e5e5e5;
+  stroke-width: 1;
+}
+.profession-pill text {
+  fill: #1a1a1a;
+  stroke: none;
+  font-family: var(--site-font);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+:root[data-theme="dark"] .profession-pill rect {
+  fill: #383838;
+  stroke: #484848;
+}
+:root[data-theme="dark"] .profession-pill text {
+  fill: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-wordmark-mark {
     transition: none;
   }
 }
-.footer-wordmark-mark path {
+.footer-wordmark-mark #footer-mark-shape path {
   /* Screen-pixel stroke: the mark is scaled ~36x from a 24-unit viewBox, so a
      scaling stroke would render as a heavy slab. Strokes are centred on the
      path (browsers have no stroke-alignment), so half of the 2px sits outside
@@ -4215,26 +4428,16 @@ h3.eyebrow {
   --ink: #f1f1ed;
   --muted: #979792;
   --line: rgb(255 255 255 / 0.055);
-  --primary-cta: #9593ff;
+  --primary-cta: #665aff;
+  /* Keep white selected text readable against the lighter dark-theme accent. */
+  --selection-bg: color-mix(in srgb, var(--primary-cta) 70%, #000);
   /* Lighter on hover here, matching the light theme's direction of travel. */
-  --primary-cta-hover: #adabff;
-  --primary-cta-edge: #5f5dbf;
+  --primary-cta-hover: color-mix(in srgb, var(--primary-cta) 85%, #fff);
+  --primary-cta-edge: color-mix(in srgb, var(--primary-cta) 65%, #000);
   --grain-opacity: 0.035;
 }
 :root[data-theme="dark"] body {
   background: var(--paper);
-}
-:root[data-theme="dark"] .header-edge-blur {
-  background: linear-gradient(
-    to bottom,
-    rgb(13 13 13 / 0.98) 0%,
-    rgb(13 13 13 / 0.93) 55%,
-    rgb(13 13 13 / 0.68) 76%,
-    transparent 100%
-  );
-}
-:root[data-theme="dark"] .site-header.menu-open {
-  background: rgb(13 13 13 / 0.9);
 }
 :root[data-theme="dark"] .font-switcher {
   border-color: rgb(255 255 255 / 0.14);
@@ -4271,10 +4474,6 @@ h3.eyebrow {
 }
 :root[data-theme="dark"] .footer-socials a {
   color: #777772;
-}
-:root[data-theme="dark"] .footer-wordmark-mark {
-  fill: #000;
-  stroke: #1b1b1b;
 }
 :root[data-theme="dark"] .investor-logos img {
   filter: invert(1) grayscale(1);
@@ -4331,4 +4530,113 @@ h3.eyebrow {
   transform: scaleX(var(--rule-scale, 1));
   transform-origin: left center;
   pointer-events: none;
+}
+
+/* Card hover keeps the normal ink and arrow motion. Only the title's own
+   hit area gains the accent; keyboard focus on the card gets the same cue. */
+:root :is(.desktop-nav, .mobile-nav, .footer-column, .footer-socials, .service-links) a:is(:hover, :focus-visible),
+:root :is(.quiet-link, .home-hero-supporting-link, .apex-board-title, .menu-toggle, .button-light):is(:hover, :focus-visible),
+:root .footer-bottom > a:is(:hover, :focus-visible),
+:root .secondary-nav .header-login-button:is(:hover, :focus-visible),
+:root[data-theme] .secondary-nav .header-login-button:is(:hover, :focus-visible),
+:root .home-hero-card-title:hover,
+:root .home-hero-card-title:hover > span,
+:root .home-hero-card:focus-visible .home-hero-card-title,
+:root .home-hero-card:focus-visible .home-hero-card-title > span,
+:root :is(.latest-role-title, .latest-role-rate):hover,
+:root .latest-role:focus-visible :is(.latest-role-title, .latest-role-rate),
+:root .apex-board-title:is(:hover, :focus-visible) > span,
+:root .blog-card-title:hover,
+:root .blog-card-title:hover > svg,
+:root .blog-card > a:focus-visible .blog-card-title,
+:root .blog-card > a:focus-visible .blog-card-title > svg,
+:root .blog-feature-title:hover,
+:root .blog-feature-title:hover > svg,
+:root .blog-feature:focus-visible .blog-feature-title,
+:root .blog-feature:focus-visible .blog-feature-title > svg,
+:root .press-card-title:hover,
+:root .press-card-title:hover > svg,
+:root .press-card > a:focus-visible .press-card-title,
+:root .press-card > a:focus-visible .press-card-title > svg,
+:root .resource-title h3:hover,
+:root .resource:focus-visible .resource-title h3 {
+  color: var(--primary-cta);
+}
+
+/* Prevent stretched flex/grid labels from activating across empty card space. */
+:is(.home-hero-card-title, .latest-role-title, .blog-card-title, .blog-feature-title, .resource-title h3) {
+  width: fit-content;
+}
+
+:is(.latest-role-title, .latest-role-rate, .home-hero-card-title, .blog-card-title, .press-card-title) {
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+/* Let the column rules frame the content and meet the gradient's top edge. */
+@media (min-width: 901px) {
+  :is(.apex-board, .enterprise-track):first-child {
+    border-left: 1px solid var(--line);
+  }
+
+  :is(.apex-board, .enterprise-track):last-child {
+    border-right: 1px solid var(--line);
+  }
+
+  /* Match the edge-card selectors above so their padding shorthand cannot
+     leave the first/last blog cards higher than the middle columns. */
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card),
+  .blog-card:first-child,
+  .blog-card:last-child {
+    padding-block: 32px;
+    margin-block: -32px;
+  }
+
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
+    top: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  .custom-cursor {
+    position: fixed;
+    z-index: 2147483647;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    translate: -50% -50%;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 120ms ease-out;
+    will-change: transform;
+  }
+
+  .custom-cursor-shape {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 20%;
+    background: var(--ink);
+    transition: background-color 150ms ease-out;
+    will-change: transform;
+  }
+
+  .custom-cursor[data-visible="true"] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .custom-cursor[data-interactive="true"] .custom-cursor-shape {
+    background: var(--primary-cta);
+  }
+
+  :root:has(.footer-wordmark[data-logo-stage="0"]:hover) .custom-cursor[data-over-logo="true"] .custom-cursor-shape {
+    background: #fff;
+  }
 }

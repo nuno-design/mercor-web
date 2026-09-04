@@ -655,6 +655,7 @@
   }
 }
 
+
 /* The statement — the one piece of large type on a page, set flush left
    and left to rag naturally. Fluid rather than stepped: a statement that
    jumps at breakpoints re-rags awkwardly at the widths in between. Weight
@@ -804,4 +805,3 @@
     display: none;
   }
 }
-
