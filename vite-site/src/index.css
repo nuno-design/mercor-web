@@ -951,6 +951,14 @@ span > svg.lucide {
   top: 0;
   bottom: auto;
   height: 50%;
+  background: linear-gradient(
+    0deg,
+    rgba(249, 250, 251, 0) 42.3%,
+    rgba(171, 185, 253, 0.339609) 60.06%,
+    rgba(89, 111, 255, 0.699873) 80.94%,
+    #2626d6 100%
+  );
+  border-radius: 0;
   transform: none;
 }
 :is(.apex-board, .enterprise-track, .blog-card, .press-card):is(:focus-visible, :has(:focus-visible))::before {
