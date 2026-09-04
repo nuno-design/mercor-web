@@ -3,10 +3,15 @@
     "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
     system-ui, "Helvetica Neue", Arial, sans-serif;
   --site-font: var(--font-sf-pro);
-  /* Card headings run on their own face, so the page's default pairing is a
-     serif against the sans body. Cycling a typeface points this at the chosen
-     face too, so the whole page can be previewed in one. */
-  --display-font: Spectral, Georgia, serif;
+  /* Card headings can run on a face of their own, and cycling a typeface points
+     this at the chosen face so the whole page previews in one.
+     
+     Follows --site-font rather than holding a serif of its own. It used to
+     default to Spectral, which made the card headings serif on SF Pro while
+     every other face in the cycler set them to itself — the default was the one
+     setting that showed two families at once, and it read as a bug rather than
+     as a pairing. Spectral is still one press away in the cycler. */
+  --display-font: var(--site-font);
 }
 @font-face {
   font-family: "Suisse Intl Local";
@@ -99,6 +104,10 @@
 }
 :root[data-typeface="sf-pro"] {
   --site-font: var(--font-sf-pro);
+  /* Every other face in the cycler points the display face at itself; this one
+     was the sole exception, which is what left the card headings on Spectral
+     whenever SF Pro was selected. */
+  --display-font: var(--site-font);
 }
 :root[data-typeface="suisse"] {
   --site-font: "Suisse Intl Local", Arial, sans-serif;
@@ -229,6 +238,7 @@
    silent no-op. Gelica renders 6 distinct faces across 100-700, Loretta 5. */
 :root {
   --display-weight: 400;
+  --text-weight: 400;
 }
 :root[data-typeface="gelica"] {
   --display-weight: 300;
@@ -236,6 +246,8 @@
 }
 :root[data-typeface="loretta"] {
   --display-weight: 200;
+  /* Loretta's 400 reads heavy at text sizes as well, not just display ones. */
+  --text-weight: 300;
   --display-font: var(--site-font);
 }
 /* Scoped through :root so it outranks the per-element font-weight: 400
@@ -248,7 +260,13 @@
     .blog-feature-title,
     .footer-invitation,
     .stat-value,
-    .expert-proof-value
+    .expert-proof-value,
+    .home-hero-card-title,
+    .apex-board-title,
+    .blog-card-title,
+    .press-card-title,
+    .footer-column h2,
+    .latest-roles-head h3
   ) {
   font-weight: var(--display-weight);
 }
@@ -306,6 +324,28 @@
   --site-font: Lastik, "PP Lastik", Georgia, serif;
   --display-font: var(--site-font);
 }
+/* Cooper BT is Bitstream's retail cut of Oswald Cooper's face - no open licence
+   and not installed here, so it falls back to Georgia. The stack names the
+   common vendor spellings first, then Cooper Black, which some Office installs
+   carry. */
+:root[data-typeface="cooper-bt"] {
+  --site-font:
+    "Cooper BT", CooperBT, "Cooper Black", "Cooper Std", Cooper, Georgia, serif;
+  --display-font: var(--site-font);
+}
+/* Both name the Light cut explicitly: these are static retail families, so the
+   light weight only resolves if the viewer has that face installed under this
+   name - the site's own font-weight stays 400 either way. */
+:root[data-typeface="mondia-light"] {
+  --site-font: "Mondia Light", Mondia, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="verona-serial-light"] {
+  --site-font:
+    "Verona Serial Light", "VeronaSerial-Light", "Verona Serial", Verona,
+    Georgia, serif;
+  --display-font: var(--site-font);
+}
 * {
   box-sizing: border-box;
 }
@@ -334,6 +374,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  font-weight: var(--text-weight);
 }
 /* Film grain. An SVG fractalNoise tile composited in CSS - ~1KB, no JS, no RAF
    and no WebGL context, so it costs nothing to scroll past. soft-light keeps it
@@ -477,6 +518,27 @@ h4 {
 .font-switcher-count {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+/* Scroll progress hairline. Sits above .site-header (z-index 30) rather than
+   inside it: the header fades itself out on scroll-down, and a child cannot
+   escape its parent's opacity - the bar would vanish exactly while you scroll.
+   scaleX rather than width, so it never triggers layout. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 31;
+  /* Thicker than the site's 1px hairlines on purpose: this one is a control,
+     not a divider, and at 1px it read as a rendering artifact. */
+  height: 2px;
+  pointer-events: none;
+}
+.scroll-progress > i {
+  display: block;
+  height: 100%;
+  background: var(--primary-cta);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
 }
 .site-header {
   position: fixed;
@@ -2239,6 +2301,9 @@ h3.eyebrow {
   width: calc(var(--score) * 1%);
   height: 100%;
   border-radius: inherit;
+  /* The reveal grows the bar with scaleX, so it has to open from the left
+     edge rather than from the middle. */
+  transform-origin: left center;
   background: linear-gradient(90deg, var(--bar-from), var(--bar-to));
 }
 /* One hue per lab: the only place on the page where colour carries meaning
@@ -4225,4 +4290,45 @@ h3.eyebrow {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Section rules draw in on entry.
+
+   A border cannot be transformed, so the border-top stays in the box model as a
+   transparent hairline - layout is byte-for-byte unchanged - and the visible
+   line is a ::before that scaleX()es from the left. --rule-scale defaults to 1,
+   so with JS off (or under prefers-reduced-motion, where the whole GSAP block
+   is skipped) the rules simply render as they always did.
+
+   Kept last in the file so the transparent border-top-color wins over each
+   section's own rule without needing !important. */
+.expert-stories,
+.experts-overview,
+.apex-overview,
+.enterprise-overview,
+.blog-overview,
+.press-overview,
+.get-started,
+.site-footer {
+  position: relative;
+  border-top-color: transparent;
+}
+.expert-stories::before,
+.experts-overview::before,
+.apex-overview::before,
+.enterprise-overview::before,
+.blog-overview::before,
+.press-overview::before,
+.get-started::before,
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+  transform: scaleX(var(--rule-scale, 1));
+  transform-origin: left center;
+  pointer-events: none;
 }

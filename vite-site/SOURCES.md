@@ -59,6 +59,16 @@ not Mercor's official website. Rates and metrics are snapshots, not guarantees.
     without the foundry's permission, so they carry no usable licence at all.
     A licence must be bought from the foundry before Loretta is used in
     anything published, and the files should not be embedded meanwhile.
+  - Cooper BT is Bitstream's retail cut of Oswald Cooper's 1922 face. It is not
+    installed on this machine, so it always falls back to Georgia here; a
+    licence would have to be bought from Bitstream/Monotype before it could be
+    embedded. The stack also names Cooper Black, which ships with some
+    Microsoft Office installs and would render for those viewers.
+  - Mondia Light and Verona Serial Light are retail faces with no licence on
+    file and no copy installed on this machine, so both always fall back to
+    Georgia here. Each stack names the Light cut explicitly, because these are
+    static families whose light weight is a separate installed face rather than
+    a weight axis.
 - Official Mercor logo fetched from https://www.mercor.com/images/m_logo.svg
   on September 1, 2026.
 

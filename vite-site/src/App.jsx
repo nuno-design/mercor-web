@@ -221,6 +221,30 @@ function RevealAnimations() {
           );
         });
 
+      // Section rules draw in from the left as each section enters. The tween
+      // drives --rule-scale, which the ::before hairline reads; GSAP cannot
+      // touch a pseudo-element directly, and a border cannot be scaled at all.
+      document
+        .querySelectorAll(
+          ".expert-stories, .experts-overview, .apex-overview, .enterprise-overview, .blog-overview, .press-overview, .get-started, .site-footer",
+        )
+        .forEach((section) => {
+          gsap.fromTo(
+            section,
+            { "--rule-scale": 0 },
+            {
+              "--rule-scale": 1,
+              duration: 0.9,
+              ease: "power2.inOut",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 92%",
+                once: true,
+              },
+            },
+          );
+        });
+
       const revealGroups = [
         [".experts-intro-row", ".experts-overview-intro, .eyebrow"],
         // The video and the roles list share a row, so they reveal together -
@@ -244,6 +268,30 @@ function RevealAnimations() {
           ease: "power2.out",
           scrollTrigger: {
             trigger,
+            start: "top 88%",
+            once: true,
+          },
+        });
+      });
+
+      // The bars carry the section's numbers, so they draw in from the left
+      // rather than arriving at full length. Per board, not per grid, so each
+      // one runs its own stagger as it comes into view; scaleX rather than
+      // width so the growth never triggers layout.
+      document.querySelectorAll(".apex-board").forEach((board) => {
+        const fills = board.querySelectorAll(".apex-bar > i");
+        if (!fills.length) return;
+
+        gsap.from(fills, {
+          scaleX: 0,
+          duration: 0.85,
+          stagger: 0.09,
+          // Trails the board's own fade by a beat, so the bars read as
+          // filling in after the row lands rather than with it.
+          delay: 0.18,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: board,
             start: "top 88%",
             once: true,
           },
@@ -539,6 +587,9 @@ const FONT_OPTIONS = [
   { key: "karma", label: "Karma" },
   { key: "crimson-pro", label: "Crimson Pro" },
   { key: "lastik", label: "Lastik" },
+  { key: "cooper-bt", label: "Cooper BT" },
+  { key: "mondia-light", label: "Mondia Light" },
+  { key: "verona-serial-light", label: "Verona Serial Light" },
 ];
 
 function FontSwitcher() {
@@ -655,6 +706,7 @@ function Header() {
   const scrollDirection = useRef(0);
   const scrollDistance = useRef(0);
   const scrollFrame = useRef(0);
+  const progressRef = useRef(null);
 
   useEffect(() => {
     const updateHeader = () => {
@@ -662,6 +714,15 @@ function Header() {
 
       const currentScrollY = Math.max(window.scrollY, 0);
       const scrollDelta = currentScrollY - lastScrollY.current;
+
+      // Scroll progress. Written straight to the node - putting a value that
+      // changes every frame into state would re-render the whole header.
+      if (progressRef.current) {
+        const span =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = span > 0 ? Math.min(currentScrollY / span, 1) : 0;
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      }
 
       setScrolled(currentScrollY > 32);
 
@@ -703,15 +764,79 @@ function Header() {
     lastScrollY.current = window.scrollY;
     updateHeader();
     window.addEventListener("scroll", onScroll, { passive: true });
+    // Resizing changes the scrollable span, so the progress ratio goes stale
+    // until the next scroll without this.
+    window.addEventListener("resize", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       window.removeEventListener("keydown", onKey);
       window.cancelAnimationFrame(scrollFrame.current);
       scrollFrame.current = 0;
     };
   }, [menuOpen]);
+
+  // Type "mercor" anywhere and the monogram springs. A rolling buffer rather
+  // than an index, so a mistyped run self-corrects on the next keystroke
+  // instead of needing to start over.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const SEQUENCE = "mercor";
+    let buffer = "";
+
+    const onKeyDown = (event) => {
+      const target = event.target;
+      const isEditing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+      if (isEditing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key.length !== 1) return;
+
+      buffer = (buffer + event.key.toLowerCase()).slice(-SEQUENCE.length);
+      if (buffer !== SEQUENCE) return;
+      buffer = "";
+
+      const mark = document.querySelector(".brand .logo-mark");
+      // Ignore a re-trigger mid-performance: restarting the timeline reads as a
+      // stutter, and the anticipation dip would fire from a half-sprung state.
+      if (!mark || gsap.isTweening(mark)) return;
+
+      gsap
+        .timeline()
+        .to(mark, {
+          scale: 0.84,
+          rotate: -7,
+          duration: 0.15,
+          ease: "power2.in",
+        })
+        .to(mark, {
+          scale: 1,
+          rotate: 0,
+          duration: 1.1,
+          ease: "elastic.out(1, 0.42)",
+        });
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      const mark = document.querySelector(".brand .logo-mark");
+      if (mark) {
+        gsap.killTweensOf(mark);
+        gsap.set(mark, { clearProps: "transform" });
+      }
+    };
+  }, []);
+
   return (
+    <>
+    <div className="scroll-progress" aria-hidden="true">
+      <i ref={progressRef} />
+    </div>
     <header
       className={`site-header${scrolled ? " is-scrolled" : ""}${headerVisible ? "" : " is-hidden"}${menuOpen ? " menu-open" : ""}`}
       onFocus={() => setHeaderVisible(true)}
@@ -765,6 +890,7 @@ function Header() {
         ))}
       </nav>
     </header>
+    </>
   );
 }
 
