@@ -4743,3 +4743,20 @@ h3.eyebrow {
     background: #fff;
   }
 }
+
+.footer-wordmark.is-3d {
+  position: relative;
+}
+.footer-wordmark.is-3d.has-3d-renderer > .footer-wordmark-mark {
+  visibility: hidden;
+}
+.footer-logo-3d {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.footer-logo-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
