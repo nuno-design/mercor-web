@@ -90,7 +90,7 @@ function ThemeController() {
     const applyTheme = (theme) => {
       root.dataset.theme = theme;
       root.style.colorScheme = theme;
-      themeColor?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#f9fafb");
+      themeColor?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#ffffff");
       try {
         localStorage.setItem("mercor-theme", theme);
       } catch {
@@ -2003,13 +2003,22 @@ function GetStarted() {
 
 function Footer() {
   const [logoStage, setLogoStage] = useState(0);
+  const [logoReturning, setLogoReturning] = useState(false);
   useEffect(() => {
     // Fresh mounts start at zero; also reset when restored from browser cache.
-    const resetLogo = () => setLogoStage(0);
+    const resetLogo = () => { setLogoStage(0); setLogoReturning(false); };
     window.addEventListener("pageshow", resetLogo);
     return () => window.removeEventListener("pageshow", resetLogo);
   }, []);
-  const cycleLogo = () => setLogoStage((stage) => (stage + 1) % 6);
+  const returnToFlatLogo = () => {
+    setLogoStage(0);
+    setLogoReturning(false);
+  };
+  const cycleLogo = () => {
+    if (logoReturning) return;
+    if (logoStage === 5) setLogoReturning(true);
+    else setLogoStage((stage) => (stage + 1) % 6);
+  };
   const logoAction = [
     "Drop profession pills inside Mercor",
     "Explore the human expertise collage inside Mercor",
@@ -2117,6 +2126,7 @@ function Footer() {
         <div
           className={`footer-wordmark${logoStage === 1 ? " is-physics" : logoStage === 2 ? " is-collage" : logoStage === 3 ? " is-blueprint" : logoStage === 4 ? " is-mosaic" : logoStage === 5 ? " is-3d" : ""}`}
           data-logo-stage={logoStage}
+          aria-busy={logoReturning}
           role="button"
           tabIndex={0}
           aria-label={logoAction}
@@ -2126,7 +2136,8 @@ function Footer() {
               event.preventDefault();
               if (!event.repeat) cycleLogo();
             } else if (event.key === "Escape") {
-              setLogoStage(0);
+              if (logoStage === 5) setLogoReturning(true);
+              else returnToFlatLogo();
             }
           }}
         >
@@ -2161,7 +2172,7 @@ function Footer() {
           </svg>
           {logoStage === 5 && (
             <Suspense fallback={null}>
-              <RotatingLogo />
+              <RotatingLogo returning={logoReturning} onReturnComplete={returnToFlatLogo} />
             </Suspense>
           )}
         </div>

@@ -84,10 +84,10 @@
   font-family: var(--body-font);
   font-size: 14px;
   color: #1a1a1a;
-  background: #f9fafb;
+  background: #ffffff;
   font-synthesis: none;
   font-weight: 400;
-  --paper: #f9fafb;
+  --paper: #ffffff;
   --ink: #1a1a1a;
   --primary-cta: #2d2df9;
   --selection-bg: var(--primary-cta);
@@ -480,7 +480,7 @@ h4 {
   padding: 4px 10px 4px 4px;
   border: 1px solid rgb(26 26 26 / 0.12);
   border-radius: 5px;
-  background: rgb(249 250 251 / 0.9);
+  background: rgb(255 255 255 / 0.9);
   box-shadow: 0 5px 24px rgb(0 0 0 / 0.06);
   backdrop-filter: blur(18px);
   font-family: var(--body-font);
@@ -953,7 +953,7 @@ span > svg.lucide {
   height: 50%;
   background: linear-gradient(
     0deg,
-    rgba(249, 250, 251, 0) 42.3%,
+    rgba(255, 255, 255, 0) 42.3%,
     rgba(171, 185, 253, 0.339609) 60.06%,
     rgba(89, 111, 255, 0.699873) 80.94%,
     #2626d6 100%
@@ -4747,8 +4747,11 @@ h3.eyebrow {
 .footer-wordmark.is-3d {
   position: relative;
 }
+.footer-wordmark.is-3d > .footer-wordmark-mark {
+  transition: opacity 300ms ease;
+}
 .footer-wordmark.is-3d.has-3d-renderer > .footer-wordmark-mark {
-  visibility: hidden;
+  opacity: 0;
 }
 .footer-logo-3d {
   position: absolute;
@@ -4756,7 +4759,19 @@ h3.eyebrow {
   pointer-events: none;
 }
 .footer-logo-3d canvas {
+  opacity: 0;
+  transition: opacity 300ms ease;
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.footer-wordmark.has-3d-renderer .footer-logo-3d canvas {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark.is-3d > .footer-wordmark-mark,
+  .footer-logo-3d canvas {
+    transition: none;
+  }
 }
