@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import {
-  AmbientLight, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
-  Group, Mesh, MeshStandardMaterial, OrthographicCamera, Scene, WebGLRenderer,
+  ACESFilmicToneMapping, AmbientLight, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
+  Group, Mesh, MeshPhysicalMaterial, OrthographicCamera, PMREMGenerator, Scene, WebGLRenderer,
 } from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mercorPaths } from "./mercorPaths";
 
 export default function RotatingLogo() {
@@ -20,15 +21,24 @@ export default function RotatingLogo() {
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = ACESFilmicToneMapping;
     renderer.setClearColor(0, 0);
     host.appendChild(renderer.domElement);
 
     const scene = new Scene();
+    // Bake studio softboxes once, so the metal reflects light as it turns
+    // without downloading an environment image or rendering extra scenes.
+    const studio = new RoomEnvironment();
+    const pmrem = new PMREMGenerator(renderer);
+    const reflections = pmrem.fromScene(studio, 0.02);
+    scene.environment = reflections.texture;
+    studio.dispose();
+    pmrem.dispose();
     const camera = new OrthographicCamera(-20, 20, 15, -15, 0.1, 150);
     camera.position.set(0, 0, 60);
     const logo = new Group();
     scene.add(logo);
-    scene.add(new AmbientLight(0xffffff, 1.6));
+    scene.add(new AmbientLight(0xffffff, 0.5));
     const key = new DirectionalLight(0xffffff, 2.4);
     key.position.set(-20, 30, 40);
     scene.add(key);
@@ -36,8 +46,14 @@ export default function RotatingLogo() {
     rim.position.set(25, 10, -35);
     scene.add(rim);
 
-    const face = new MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.34 });
-    const edge = new MeshStandardMaterial({ metalness: 0.32, roughness: 0.3 });
+    const face = new MeshPhysicalMaterial({
+      vertexColors: true, metalness: 0.95, roughness: 0.17,
+      clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.25,
+    });
+    const edge = new MeshPhysicalMaterial({
+      metalness: 1, roughness: 0.14,
+      clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.4,
+    });
     const source = `<svg xmlns="http://www.w3.org/2000/svg">${mercorPaths.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
     const geometries = new SVGLoader().parse(source).paths.map((path) => {
       const geometry = new ExtrudeGeometry(SVGLoader.createShapes(path), {
@@ -134,6 +150,7 @@ export default function RotatingLogo() {
       geometries.forEach((geometry) => geometry.dispose());
       face.dispose();
       edge.dispose();
+      reflections.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
